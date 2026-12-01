@@ -7,7 +7,6 @@ export default function ReviewsCarousel() {
   const [showRightArrow, setShowRightArrow] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Comentarios de prueba
   const reviews = [
     {
       id: 1,
@@ -46,7 +45,6 @@ export default function ReviewsCarousel() {
     },
   ];
 
-  // Auto-scroll
   useEffect(() => {
     if (isHovered) return;
 
@@ -93,7 +91,6 @@ export default function ReviewsCarousel() {
   return (
     <div className="w-full bg-slate-50 py-20 border-t border-slate-200 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 mb-10 flex items-end justify-between">
-        {/* Título limpio, sin el texto "Opiniones" arriba */}
         <h2 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight">
           Lo que dicen de nosotros
         </h2>
@@ -103,7 +100,11 @@ export default function ReviewsCarousel() {
             onClick={() => scroll("left")}
             disabled={!showLeftArrow}
             className={`w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center transition
-              ${showLeftArrow ? "hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-700" : "opacity-30 cursor-not-allowed text-slate-400"}`}
+              ${
+                showLeftArrow
+                  ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700"
+                  : "opacity-30 cursor-not-allowed text-slate-400"
+              }`}
           >
             <ChevronLeft size={24} />
           </button>
@@ -111,14 +112,17 @@ export default function ReviewsCarousel() {
             onClick={() => scroll("right")}
             disabled={!showRightArrow}
             className={`w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center transition
-              ${showRightArrow ? "hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-700" : "opacity-30 cursor-not-allowed text-slate-400"}`}
+              ${
+                showRightArrow
+                  ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700"
+                  : "opacity-30 cursor-not-allowed text-slate-400"
+              }`}
           >
             <ChevronRight size={24} />
           </button>
         </div>
       </div>
 
-      {/* Contenedor del Carrusel */}
       <div
         className="max-w-7xl mx-auto pl-6 sm:pl-8 md:pl-6"
         onMouseEnter={() => setIsHovered(true)}
@@ -155,7 +159,7 @@ export default function ReviewsCarousel() {
               </div>
 
               <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-400">
+                <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center font-bold text-brand">
                   {review.name.charAt(0)}
                 </div>
                 <div>

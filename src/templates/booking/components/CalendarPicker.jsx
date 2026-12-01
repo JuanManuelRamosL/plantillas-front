@@ -158,7 +158,7 @@ export default function CalendarPicker({
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition
               ${
                 format === f.key
-                  ? "bg-white text-slate-900 shadow-sm"
+                  ? "bg-white text-brand shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
           >
@@ -173,19 +173,19 @@ export default function CalendarPicker({
           type="button"
           onClick={goPrev}
           disabled={!canGoPrev()}
-          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-brand disabled:opacity-30 disabled:pointer-events-none transition"
           aria-label="Anterior"
         >
           <ChevronLeft size={16} />
         </button>
-        <span className="text-sm font-medium text-slate-700 capitalize">
+        <span className="text-sm font-medium text-brand capitalize">
           {headerLabel()}
         </span>
         <button
           type="button"
           onClick={goNext}
           disabled={!canGoNext()}
-          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none transition"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-brand disabled:opacity-30 disabled:pointer-events-none transition"
           aria-label="Siguiente"
         >
           <ChevronRight size={16} />
@@ -219,10 +219,10 @@ export default function CalendarPicker({
                   className={`h-8 rounded-md text-[11px] font-medium flex items-center justify-center transition
                     ${
                       isSelected
-                        ? "bg-brand text-white"
+                        ? "bg-brand text-on-brand"
                         : isPast
                           ? "text-slate-300 cursor-not-allowed"
-                          : "text-slate-700 hover:bg-slate-100"
+                          : "text-slate-700 hover:bg-slate-100 hover:text-brand"
                     }`}
                 >
                   {d.getDate()}
@@ -247,10 +247,10 @@ export default function CalendarPicker({
                 className={`py-2 rounded-xl flex flex-col items-center transition
                   ${
                     isSelected
-                      ? "bg-brand text-white"
+                      ? "bg-brand text-on-brand"
                       : isPast
                         ? "text-slate-300 cursor-not-allowed"
-                        : "text-slate-600 hover:bg-slate-100"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-brand"
                   }`}
               >
                 <span className="text-[10px] uppercase tracking-wide opacity-80">

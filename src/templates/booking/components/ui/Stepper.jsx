@@ -19,12 +19,16 @@ export default function Stepper({ current = "servicio" }) {
           <li key={step.key} className="flex items-center gap-2 shrink-0">
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium
-                ${done || active ? "bg-brand text-white" : "bg-slate-100 text-slate-500"}`}
+                ${
+                  done || active
+                    ? "bg-brand text-on-brand"
+                    : "bg-slate-100 text-slate-500"
+                }`}
             >
               {done ? <Check size={14} /> : i + 1}
             </div>
             <span
-              className={`text-xs font-medium ${active ? "text-slate-900" : "text-slate-500"}`}
+              className={`text-xs font-medium ${active ? "text-brand" : "text-slate-500"}`}
             >
               {step.label}
             </span>

@@ -190,8 +190,8 @@ export default function DateTimePage() {
                         onClick={() => setSelectedSlot(slot)}
                         className={`py-3 rounded-xl font-bold transition-all border ${
                           isSelected
-                            ? "bg-brand text-white border-brand shadow-md"
-                            : "bg-white text-slate-700 border-slate-200 hover:border-brand"
+                            ? "bg-brand text-on-brand border-brand shadow-md"
+                            : "bg-white text-slate-700 border-slate-200 hover:border-brand hover:text-brand"
                         }`}
                       >
                         {slot.time}
@@ -217,7 +217,7 @@ export default function DateTimePage() {
             <Button
               onClick={handleNext}
               disabled={!selectedSlot}
-              className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-8 py-3 rounded-full"
+              className="bg-brand text-on-brand hover:opacity-90 font-bold px-8 py-3 rounded-full"
             >
               Continuar
             </Button>

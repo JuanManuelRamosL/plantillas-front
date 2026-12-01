@@ -12,25 +12,21 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
   const [availableSlots, setAvailableSlots] = useState({});
   const [loading, setLoading] = useState(false);
 
-  // Días de la semana actual
   const weekDays = Array.from({ length: 7 }).map((_, i) => {
     const d = new Date(currentWeekStart);
     d.setDate(d.getDate() + i);
     return d;
   });
 
-  // Acá simulamos la carga de datos desde el backend
   useEffect(() => {
     setLoading(true);
     const mockSchedule = {};
 
     weekDays.forEach((day, index) => {
       const dayStr = day.toISOString().split("T")[0];
-      // Simulamos: cerrado lunes (0) y domingo (6)
       if (index === 0 || index === 6) {
         mockSchedule[dayStr] = [];
       } else if (index === 5) {
-        // Sábado: horarios cortados
         mockSchedule[dayStr] = [
           "09:00",
           "10:00",
@@ -40,7 +36,6 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
           "17:00",
         ];
       } else {
-        // Martes a Viernes: horario completo
         mockSchedule[dayStr] = [
           "10:00",
           "11:00",
@@ -92,7 +87,6 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
 
   return (
     <div className="w-full">
-      {/* Leyenda y Controles */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex gap-4 text-sm font-medium text-slate-500">
           <div className="flex items-center gap-2">
@@ -108,20 +102,19 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
         <div className="flex gap-2">
           <button
             onClick={prevWeek}
-            className="p-2 border border-slate-200 rounded-full hover:bg-slate-50 transition"
+            className="p-2 border border-slate-200 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand hover:border-brand transition"
           >
             <ChevronLeft size={18} />
           </button>
           <button
             onClick={nextWeek}
-            className="p-2 border border-slate-200 rounded-full hover:bg-slate-50 transition"
+            className="p-2 border border-slate-200 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand hover:border-brand transition"
           >
             <ChevronRight size={18} />
           </button>
         </div>
       </div>
 
-      {/* Grilla Semanal */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 overflow-x-auto">
         <div className="grid grid-cols-7 gap-2 sm:gap-4 min-w-[650px]">
           {weekDays.map((day, i) => {
@@ -132,26 +125,30 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
 
             return (
               <div key={dayStr} className="flex flex-col h-[380px]">
-                {/* Header del día con Fecha */}
                 <div
-                  className={`flex flex-col items-center justify-center py-2 mb-2 rounded-xl transition-colors ${isToday ? "bg-slate-900 text-white shadow-md" : "text-slate-700 bg-slate-50"}`}
+                  className={`flex flex-col items-center justify-center py-2 mb-2 rounded-xl transition-colors ${
+                    isToday
+                      ? "bg-brand text-on-brand shadow-md"
+                      : "text-slate-700 bg-slate-50"
+                  }`}
                 >
                   <span className="text-sm font-bold uppercase tracking-wider">
                     {daysLabel[i]}
                   </span>
                   <span
-                    className={`text-xs font-medium ${isToday ? "text-slate-300" : "text-slate-500"}`}
+                    className={`text-xs font-medium ${
+                      isToday ? "opacity-80" : "text-slate-500"
+                    }`}
                   >
                     {day.getDate()} {monthsLabel[day.getMonth()]}
                   </span>
                   {isToday && (
-                    <span className="text-[9px] font-bold text-brand uppercase mt-0.5 tracking-widest">
+                    <span className="text-[9px] font-bold uppercase mt-0.5 tracking-widest">
                       Hoy
                     </span>
                   )}
                 </div>
 
-                {/* Columna de horarios */}
                 <div className="flex-1 relative bg-slate-50 rounded-xl overflow-hidden border border-slate-100">
                   {isClosed ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-[repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9_10px,#e2e8f0_10px,#e2e8f0_20px)]">
@@ -170,7 +167,7 @@ export default function WeeklySchedule({ business, serviceId, onSelectSlot }) {
                           <button
                             key={time}
                             onClick={() => onSelectSlot(day, time)}
-                            className="w-full py-2.5 rounded-lg text-sm font-bold bg-brand text-white hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
+                            className="w-full py-2.5 rounded-lg text-sm font-bold bg-brand text-on-brand hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all shadow-sm"
                           >
                             {time}
                           </button>

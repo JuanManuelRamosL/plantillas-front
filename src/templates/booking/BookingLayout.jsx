@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { NavLink, Outlet, useParams, useLocation } from "react-router-dom";
 import { Menu, X, MapPin, MessageCircle } from "lucide-react";
 import { useBusinessStore } from "../../store/useBusinessStore";
-import { applyBrandPalette } from "../../utils/palettes";
+import { buildBrandPalette } from "../../utils/palettes";
 import {
   CustomerAuthProvider,
   useCustomerAuth,
@@ -24,7 +24,7 @@ function ScrollToTop() {
   return null;
 }
 
-function LayoutInner({ business, services }) {
+function LayoutInner({ business, services, palette }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [animateIn, setAnimateIn] = useState(false);
@@ -52,23 +52,26 @@ function LayoutInner({ business, services }) {
   const footerBg =
     business.visual?.coverImageUrl ||
     "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=2000&auto=format&fit=crop";
+
   const isHome =
     location.pathname === `/${business.slug}` ||
     location.pathname === `/${business.slug}/`;
 
-  // Armamos el array de redes sociales dinámicamente según lo que tenga cargado el negocio
   const socialNetworks = [
     { category: "instagram", url: business.visual?.instagramUrl },
     { category: "tiktok", url: business.visual?.tiktokUrl },
     { category: "facebook", url: business.visual?.facebookUrl },
     { category: "twitter", url: business.visual?.twitterUrl },
     { category: "whatsapp", url: business.visual?.whatsappUrl },
-  ].filter((network) => network.url); // Filtramos solo las que tienen URL
+  ].filter((network) => network.url);
 
   return (
-    <div className="min-h-screen flex flex-col bg-main">
+    <div
+      className="min-h-screen flex flex-col bg-slate-50"
+      style={palette.cssVars}
+    >
       {/* HEADER FIJO */}
-      <header className="w-full sticky top-0 z-50 bg-[var(--bg-main)]/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300">
+      <header className="w-full sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300">
         <div className="px-4 sm:px-6 py-3 flex items-center justify-between max-w-7xl mx-auto">
           <NavLink
             to={`/${business.slug}`}
@@ -99,9 +102,10 @@ function LayoutInner({ business, services }) {
             >
               Contacto
             </NavLink>
+            {/* 👇 ACÁ CAMBIAMOS LAS CLASES AL COLOR DINÁMICO */}
             <NavLink
               to={`/${business.slug}/perfil`}
-              className="bg-slate-900 text-white px-5 py-2 rounded-full hover:bg-slate-800 hover:scale-105 transition-all shadow-sm"
+              className="bg-brand text-on-brand px-5 py-2 rounded-full hover:opacity-90 hover:scale-105 transition-all shadow-sm"
             >
               {customer ? "Mi perfil" : "Reservar"}
             </NavLink>
@@ -152,7 +156,7 @@ function LayoutInner({ business, services }) {
             </NavLink>
             <NavLink
               to={`/${business.slug}/perfil`}
-              className="mt-6 bg-brand text-white font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg hover:opacity-90 transition"
+              className="mt-6 bg-brand text-on-brand font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg hover:opacity-90 transition"
             >
               {customer ? "Mi perfil" : "Reservar turno"}
             </NavLink>
@@ -171,7 +175,7 @@ function LayoutInner({ business, services }) {
       )}
 
       {/* FOOTER MINIMALISTA */}
-      <footer className="relative w-full overflow-hidden border-t border-slate-800">
+      <footer className="relative w-full overflow-hidden border-t border-slate-800 mt-auto">
         <div className="absolute inset-0">
           <img
             src={footerBg}
@@ -183,7 +187,6 @@ function LayoutInner({ business, services }) {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
           <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
-            {/* 1. UBICACIÓN */}
             <AnimateOnScroll
               delay={0}
               className="order-1 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
@@ -199,7 +202,6 @@ function LayoutInner({ business, services }) {
               </div>
             </AnimateOnScroll>
 
-            {/* 2. REDES SOCIALES (Ahora dinámico) */}
             <AnimateOnScroll
               delay={150}
               className="order-2 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
@@ -215,7 +217,7 @@ function LayoutInner({ business, services }) {
                       href={network.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-white hover:border-brand transition hover:-translate-y-1 text-white capitalize"
+                      className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-on-brand hover:border-brand transition hover:-translate-y-1 text-white capitalize"
                       title={network.category}
                     >
                       <SocialIcon category={network.category} size={20} />
@@ -229,7 +231,6 @@ function LayoutInner({ business, services }) {
               </div>
             </AnimateOnScroll>
 
-            {/* 3. MARCA Y WHATSAPP */}
             <AnimateOnScroll
               delay={300}
               className="order-3 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full mt-4 md:mt-0 pt-8 md:pt-0 border-t border-white/10 md:border-0"
@@ -240,10 +241,9 @@ function LayoutInner({ business, services }) {
               <p className="text-sm sm:text-base text-slate-400 mb-8 leading-relaxed max-w-xs mx-auto md:mx-0">
                 Tu próximo turno te está esperando. Escribinos y coordinamos.
               </p>
-
               <button
                 type="button"
-                className="bg-brand text-white px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg shadow-brand/30 text-sm sm:text-base w-full sm:w-auto"
+                className="bg-brand text-on-brand px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm sm:text-base w-full sm:w-auto"
               >
                 <MessageCircle size={18} className="sm:w-5 sm:h-5" /> Contactar
                 por WhatsApp
@@ -252,7 +252,6 @@ function LayoutInner({ business, services }) {
           </div>
         </div>
 
-        {/* Línea de Copyright */}
         <div className="relative z-10 border-t border-white/10 w-full bg-black/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs sm:text-sm text-slate-400 gap-2">
             <p className="font-bold text-white text-sm sm:text-base uppercase">
@@ -278,19 +277,11 @@ export default function BookingLayout() {
     fetchBusinessData(slug);
   }, [slug, fetchBusinessData]);
 
-  useEffect(() => {
-    if (business?.visual?.brandColor) {
-      applyBrandPalette(business.visual.brandColor);
-    }
-  }, [business]);
-
-  if (loading) {
-    return <SkeletonLoader />;
-  }
+  if (loading) return <SkeletonLoader />;
 
   if (error || !business) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6 text-center bg-main">
+      <div className="min-h-screen flex items-center justify-center px-6 text-center bg-slate-50">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">
             Negocio no encontrado
@@ -303,6 +294,9 @@ export default function BookingLayout() {
     );
   }
 
+  const rawBrandColor = business.visual?.brandColor || "#4f46e5";
+  const palette = buildBrandPalette(rawBrandColor);
+
   return (
     <CustomerAuthProvider>
       <BookingsProvider>
@@ -310,7 +304,11 @@ export default function BookingLayout() {
           <ReviewsProvider slug={slug}>
             <BookingProvider slug={slug}>
               <ScrollToTop />
-              <LayoutInner business={business} services={services} />
+              <LayoutInner
+                business={business}
+                services={services}
+                palette={palette}
+              />
             </BookingProvider>
           </ReviewsProvider>
         </PointsProvider>

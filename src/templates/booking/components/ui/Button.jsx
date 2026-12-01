@@ -11,10 +11,11 @@ export default function Button({
     "inline-flex items-center justify-center gap-2 font-medium rounded-xl transition disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
   const variants = {
-    primary: "bg-brand text-white hover:opacity-90 active:opacity-100",
+    // El texto usa --on-brand para garantizar contraste sobre el color de marca
+    primary: "bg-brand text-on-brand hover:opacity-90 active:opacity-100",
     secondary: "bg-slate-900 text-white hover:bg-slate-800",
     outline:
-      "border border-slate-200 text-slate-800 bg-white hover:border-slate-300 hover:bg-slate-50",
+      "border border-slate-200 text-slate-800 bg-white hover:border-brand hover:text-brand hover:bg-slate-50",
     ghost: "text-slate-700 hover:bg-slate-100",
   };
 

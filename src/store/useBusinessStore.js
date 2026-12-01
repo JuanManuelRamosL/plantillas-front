@@ -1,6 +1,7 @@
 // src/store/useBusinessStore.js
 import { create } from "zustand";
 import { apiFetch } from "../api/client";
+import { applyBrandPalette } from "../utils/palettes";
 
 export const useBusinessStore = create((set, get) => ({
   // Estados
@@ -20,19 +21,17 @@ export const useBusinessStore = create((set, get) => ({
       // 2. Traemos los servicios
       const servicesData = await apiFetch(`/b/${slug}/services`);
 
-      // (Opcional) Podríamos traer todos los expertos acá,
-      // pero es mejor traerlos cuando el usuario elija un servicio.
-
       set({
         business: businessData,
         services: servicesData,
         loading: false,
       });
 
-      // Aplicamos la paleta de colores
-      if (businessData.visual?.brandColor) {
-        // Acá llamarías a tu función applyBrandPalette
-        console.log("Color a aplicar:", businessData.visual.brandColor);
+      // Aplicamos la paleta de colores (branding) desde el backend
+      const brandColor =
+        businessData?.visual?.brandColor || businessData?.brandColor;
+      if (brandColor) {
+        applyBrandPalette(brandColor);
       }
     } catch (err) {
       set({ error: err.message, loading: false, business: null });

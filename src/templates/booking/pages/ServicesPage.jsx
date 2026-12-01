@@ -54,8 +54,10 @@ export default function ServicesPage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* 2. INFO DEL LOCAL */}
-        <div className="relative -mt-16 sm:-mt-20 md:-mt-20 lg:-mt-24 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[var(--bg-main)] bg-white shadow-md flex items-center justify-center shrink-0 overflow-hidden">
+        {/* 👇 Quitamos el sm:flex-row y sm:items-center para que quede en columna siempre */}
+        <div className="relative -mt-16 sm:-mt-20 md:-mt-20 lg:-mt-24 mb-6 flex flex-col items-start gap-4">
+          {/* Logo */}
+          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[var(--bg-main)] bg-white shadow-md flex items-center justify-center shrink-0 overflow-hidden relative z-10">
             {business.visual?.logoUrl ? (
               <img
                 src={business.visual.logoUrl}
@@ -69,13 +71,16 @@ export default function ServicesPage() {
             )}
           </div>
 
-          <div className="mt-0 sm:mt-6 animate-fade-in-up delay-200">
+          {/* Nombre y Dirección (Movidos acá abajo) */}
+          <div className="w-full animate-fade-in-up delay-200">
             <h1 className="text-2xl sm:text-5xl font-black text-slate-900 md:text-black tracking-tight mb-1">
               {business.name}
             </h1>
             <div className="flex items-center gap-2 text-sm sm:text-base font-medium text-slate-500">
               <MapPin size={16} className="text-black" />
-              <span>Dirección no especificada</span>
+              <span>
+                {business.location?.address || "Dirección no especificada"}
+              </span>
             </div>
           </div>
         </div>

@@ -64,25 +64,24 @@ export default function CalendarSelector({
       days.push(new Date(year, month, i));
     }
 
-    // Creamos una "key" única por mes y año para forzar la animación al cambiar
     const animationKey = `month-${year}-${month}`;
 
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm overflow-hidden">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-bold text-slate-900 capitalize">
+          <h3 className="text-xl font-bold text-brand capitalize">
             {monthNames[month]} {year}
           </h3>
           <div className="flex gap-2">
             <button
               onClick={() => changeMonth(-1)}
-              className="p-2 rounded-full hover:bg-slate-100 transition"
+              className="p-2 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand transition"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={() => changeMonth(1)}
-              className="p-2 rounded-full hover:bg-slate-100 transition"
+              className="p-2 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand transition"
             >
               <ChevronRight size={20} />
             </button>
@@ -100,7 +99,6 @@ export default function CalendarSelector({
           ))}
         </div>
 
-        {/* 👇 Le aplicamos animate-fade-in-up y una key para que se anime al cambiar de mes */}
         <div
           key={animationKey}
           className="grid grid-cols-7 gap-1 animate-fade-in-up"
@@ -117,13 +115,12 @@ export default function CalendarSelector({
                 key={dateStr}
                 disabled={!isAvailable}
                 onClick={() => onSelectDay(dateStr)}
-                /* Cambiamos rounded-full por rounded-xl para hacerlos rectangulares con bordes suaves */
                 className={`aspect-square flex items-center justify-center rounded-xl text-sm font-medium transition-all duration-200
                   ${
                     isSelected
-                      ? "bg-slate-900 text-white shadow-md scale-105"
+                      ? "bg-brand text-on-brand shadow-md scale-105"
                       : isAvailable
-                        ? "bg-white hover:bg-slate-100 text-slate-900 border border-slate-200 hover:border-slate-300"
+                        ? "bg-white hover:bg-brand-light hover:text-brand text-slate-900 border border-slate-200 hover:border-brand"
                         : "text-slate-300 bg-slate-50/50 cursor-not-allowed border border-transparent"
                   }`}
               >
@@ -154,20 +151,20 @@ export default function CalendarSelector({
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm overflow-hidden">
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-xl font-bold text-slate-900">
+          <h3 className="text-xl font-bold text-brand">
             Semana del {startOfWeek.getDate()} de{" "}
             {startOfWeek.toLocaleDateString("es-AR", { month: "long" })}
           </h3>
           <div className="flex gap-2">
             <button
               onClick={() => changeWeek(-1)}
-              className="p-2 rounded-full hover:bg-slate-100 transition"
+              className="p-2 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand transition"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={() => changeWeek(1)}
-              className="p-2 rounded-full hover:bg-slate-100 transition"
+              className="p-2 rounded-full text-slate-600 hover:bg-brand-light hover:text-brand transition"
             >
               <ChevronRight size={20} />
             </button>
@@ -194,9 +191,9 @@ export default function CalendarSelector({
                 className={`flex flex-col items-center justify-center py-4 px-2 rounded-2xl transition-all duration-200 border
                   ${
                     isSelected
-                      ? "bg-slate-900 text-white border-slate-900 shadow-md scale-105"
+                      ? "bg-brand text-on-brand border-brand shadow-md scale-105"
                       : isAvailable
-                        ? "bg-white hover:bg-slate-50 text-slate-900 border-slate-200 hover:border-slate-300"
+                        ? "bg-white hover:bg-brand-light hover:text-brand text-slate-900 border-slate-200 hover:border-brand"
                         : "text-slate-300 bg-slate-50/50 border-transparent cursor-not-allowed"
                   }`}
               >
@@ -218,7 +215,7 @@ export default function CalendarSelector({
 
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
-        <h3 className="text-xl font-bold text-slate-900 mb-6">Próximos días</h3>
+        <h3 className="text-xl font-bold text-brand mb-6">Próximos días</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 animate-fade-in-up">
           {next4.map((dateStr) => {
             const date = new Date(dateStr + "T12:00:00Z");
@@ -234,8 +231,8 @@ export default function CalendarSelector({
                 className={`flex flex-col items-center p-4 rounded-2xl transition-all duration-200 border
                   ${
                     isSelected
-                      ? "bg-slate-900 text-white border-slate-900 shadow-md scale-105"
-                      : "bg-white hover:bg-slate-50 text-slate-900 border-slate-200 hover:border-slate-300"
+                      ? "bg-brand text-on-brand border-brand shadow-md scale-105"
+                      : "bg-white hover:bg-brand-light hover:text-brand text-slate-900 border-slate-200 hover:border-brand"
                   }`}
               >
                 <span className="text-xs uppercase opacity-70 mb-1">
