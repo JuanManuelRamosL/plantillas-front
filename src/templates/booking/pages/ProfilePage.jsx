@@ -7,11 +7,12 @@ import {
   LogOut,
   Ticket,
   QrCode,
-  Star,
   MessageSquare,
   Award,
+  AlertCircle,
 } from "lucide-react";
-import { getBusinessBySlug } from "../mocks/businesses";
+// 👇 Eliminamos getBusinessBySlug y usamos el store real
+import { useBusinessStore } from "../../../store/useBusinessStore";
 import { useBookings } from "../context/BookingsContext";
 import { useCustomerAuth } from "../auth/CustomerAuthContext";
 import { usePoints } from "../context/PointsContext";
@@ -26,7 +27,10 @@ import StarRating from "../components/StarRating";
 export default function ProfilePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const business = getBusinessBySlug(slug);
+
+  // 👇 Traemos el negocio del store global
+  const { business } = useBusinessStore();
+
   const { bookings } = useBookings();
   const { customer, logout } = useCustomerAuth();
   const { points } = usePoints();
@@ -37,7 +41,35 @@ export default function ProfilePage() {
   const [reviewText, setReviewText] = useState("");
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
-  if (!business) return null;
+  // 👇 Si no hay negocio cargado (o no existe), mostramos un estado de error
+  if (!business) {
+    return (
+      <div className="max-w-2xl mx-auto py-20 text-center">
+        <p className="text-slate-500">Cargando información del negocio...</p>
+      </div>
+    );
+  }
+
+  // 👇 Si no hay cliente logueado, mostramos un cartel amigable
+  if (!customer) {
+    return (
+      <div className="max-w-2xl mx-auto py-20 px-4 text-center flex flex-col items-center">
+        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+          <AlertCircle size={28} className="text-slate-400" />
+        </div>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">
+          Iniciá sesión para ver tu perfil
+        </h2>
+        <p className="text-slate-500 text-sm mb-6 max-w-xs">
+          Necesitás ingresar a tu cuenta para ver tus turnos, puntos y dejar
+          reseñas.
+        </p>
+        <Button onClick={() => navigate(`/${slug}/ingresar`)}>
+          Ingresar a mi cuenta
+        </Button>
+      </div>
+    );
+  }
 
   const now = new Date();
 
@@ -71,8 +103,6 @@ export default function ProfilePage() {
   };
 
   const handleScan = (text) => {
-    // El texto ya se loguea en consola dentro de QrScannerModal.
-    // Acá podés procesar el código escaneado (ej: sumar puntos, validar cupón, etc.)
     console.log("[ProfilePage] QR recibido:", text);
   };
 
@@ -91,7 +121,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto py-8 px-4 sm:px-0">
       {/* Header del perfil */}
       <div className="flex items-center gap-3 mb-6">
         <div className="w-12 h-12 rounded-full bg-brand/10 text-brand flex items-center justify-center font-semibold text-lg">
@@ -207,7 +237,7 @@ export default function ProfilePage() {
       {/* Próximos turnos */}
       {upcoming.length > 1 && (
         <>
-          <h3 className="text-sm font-medium text-slate-700 mb-3">
+          <h3 className="text-sm font-medium text-slate-700 mb-3 mt-6">
             Próximos turnos
           </h3>
           <div className="grid gap-2 mb-6">
@@ -219,7 +249,9 @@ export default function ProfilePage() {
       )}
 
       {/* Historial */}
-      <h3 className="text-sm font-medium text-slate-700 mb-3">Historial</h3>
+      <h3 className="text-sm font-medium text-slate-700 mb-3 mt-6">
+        Historial
+      </h3>
       <div className="grid gap-2 mb-8">
         {past.length === 0 && (
           <p className="text-sm text-slate-500">
@@ -261,8 +293,7 @@ export default function ProfilePage() {
                 onChange={(e) => setReviewText(e.target.value)}
                 placeholder="Contanos qué te pareció el servicio…"
                 rows={3}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm resize-none
-                           focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand"
               />
             </div>
             <Button

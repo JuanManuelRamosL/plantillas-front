@@ -1,7 +1,14 @@
 @import "tailwindcss";
-@config "../tailwind.config.js";
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-light: var(--brand-light);
+  --color-on-brand: var(--on-brand);
+}
 
 :root {
+  /* Fallback del color de marca; el backend lo sobreescribe en runtime */
   --brand: #4f46e5;
   --brand-dark: #3b32b8;
   --brand-light: #e6e3fb;
@@ -21,7 +28,26 @@ body {
   color: #0f172a; /* text-slate-900 */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* 👇 REGLA GLOBAL PARA TODOS LOS BOTONES 👇 */
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer;
+}
+
+/* Si un botón está deshabilitado, le devolvemos el cursor por defecto */
+button:disabled,
+[role="button"][aria-disabled="true"],
+input[type="button"]:disabled,
+input[type="submit"]:disabled {
+  cursor: not-allowed;
 }
 
 /* Reveal on scroll */
@@ -37,6 +63,7 @@ body {
   transform: translateY(0);
 }
 
+/* Ocultar scrollbar en carruseles */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -45,6 +72,7 @@ body {
   scrollbar-width: none;
 }
 
+/* Animación fade-in-up */
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -59,6 +87,7 @@ body {
   animation: fade-in-up 0.35s ease-out both;
 }
 
+/* Skeleton shimmer */
 @keyframes shimmer {
   0% {
     background-position: -400px 0;

@@ -16,11 +16,23 @@ import SkeletonLoader from "./components/SkeletonLoader";
 import AnimateOnScroll from "./components/AnimateOnScroll";
 import SocialIcon from "./components/SocialIcon";
 
+// 👇 Importamos el nuevo esqueleto
+import EsteticaSkeletonLoader from "./components/EsteticaSkeletonLoader";
+
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (hash) {
+      const element = document.getElementById(hash.replace("#", ""));
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: "smooth" });
+        }, 100);
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, hash]);
   return null;
 }
 
@@ -30,6 +42,21 @@ function LayoutInner({ business, services, palette }) {
   const [animateIn, setAnimateIn] = useState(false);
   const { customer } = useCustomerAuth();
   const location = useLocation();
+
+  const categoryStr = (business?.category || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const isEstetica =
+    categoryStr === "estetica" ||
+    categoryStr === "salon" ||
+    categoryStr === "belleza" ||
+    categoryStr === "spa";
+
+  const isHome =
+    location.pathname === `/${business.slug}` ||
+    location.pathname === `/${business.slug}/`;
 
   useEffect(() => {
     setIsOpen(false);
@@ -53,10 +80,6 @@ function LayoutInner({ business, services, palette }) {
     business.visual?.coverImageUrl ||
     "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=2000&auto=format&fit=crop";
 
-  const isHome =
-    location.pathname === `/${business.slug}` ||
-    location.pathname === `/${business.slug}/`;
-
   const socialNetworks = [
     { category: "instagram", url: business.visual?.instagramUrl },
     { category: "tiktok", url: business.visual?.tiktokUrl },
@@ -65,54 +88,96 @@ function LayoutInner({ business, services, palette }) {
     { category: "whatsapp", url: business.visual?.whatsappUrl },
   ].filter((network) => network.url);
 
+  const handleServiciosClick = (e) => {
+    if (isEstetica) {
+      e.preventDefault();
+      setIsOpen(false);
+
+      if (isHome) {
+        document
+          .getElementById("tratamientos")
+          ?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.location.href = `/${business.slug}#tratamientos`;
+      }
+    }
+  };
+
   return (
     <div
-      className="min-h-screen flex flex-col bg-slate-50"
-      style={palette.cssVars}
+      className={`min-h-screen flex flex-col ${isEstetica ? "font-serif" : ""}`}
+      style={{
+        ...palette.cssVars,
+        backgroundColor: isEstetica ? "#FCF9F7" : "#f8fafc",
+        color: isEstetica ? "#2D2A26" : "#0f172a",
+      }}
     >
       {/* HEADER FIJO */}
-      <header className="w-full sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300">
-        <div className="px-4 sm:px-6 py-3 flex items-center justify-between max-w-7xl mx-auto">
+      <header
+        className={`w-full sticky top-0 z-50 border-b transition-all duration-300 ${
+          isEstetica
+            ? "bg-[#FCF9F7]/95 backdrop-blur-md border-[#EBE2DA]"
+            : "bg-white/90 backdrop-blur-md border-slate-200 shadow-sm"
+        }`}
+      >
+        <div className="px-4 sm:px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
           <NavLink
             to={`/${business.slug}`}
             className="flex items-baseline gap-2"
             onClick={() => setIsOpen(false)}
           >
-            <span className="text-xl sm:text-3xl font-black tracking-tighter text-slate-900 uppercase">
+            <span
+              className={`text-xl sm:text-3xl uppercase ${
+                isEstetica
+                  ? "font-serif italic tracking-wide text-[#2D2A26]"
+                  : "font-black tracking-tighter text-slate-900"
+              }`}
+            >
               {business.name}
             </span>
           </NavLink>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-800">
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
             <NavLink
               to={`/${business.slug}`}
-              className="hover:text-brand transition"
+              className={`transition ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
             >
               Inicio
             </NavLink>
+
             <NavLink
-              to={`/${business.slug}`}
-              className="hover:text-brand transition"
+              to={isEstetica ? "#" : `/${business.slug}/servicios`}
+              onClick={handleServiciosClick}
+              className={`transition cursor-pointer ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
             >
               Servicios
             </NavLink>
+
             <NavLink
               to={`/${business.slug}/contacto`}
-              className="hover:text-brand transition"
+              className={`transition ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
             >
               Contacto
             </NavLink>
-            {/* 👇 ACÁ CAMBIAMOS LAS CLASES AL COLOR DINÁMICO */}
+
             <NavLink
               to={`/${business.slug}/perfil`}
-              className="bg-brand text-on-brand px-5 py-2 rounded-full hover:opacity-90 hover:scale-105 transition-all shadow-sm"
+              className={`px-6 py-2.5 rounded-full transition-all shadow-sm font-medium ${
+                isEstetica
+                  ? "bg-[#C98B8B] text-white hover:bg-[#b57c7c]"
+                  : "bg-brand text-on-brand hover:opacity-90 hover:scale-105"
+              }`}
             >
-              {customer ? "Mi perfil" : "Reservar"}
+              {customer
+                ? "Mi perfil"
+                : isEstetica
+                  ? "Reservar turno"
+                  : "Reservar"}
             </NavLink>
           </nav>
 
           <button
-            className="md:hidden p-2 -mr-2 text-slate-900 focus:outline-none transition-transform active:scale-95"
+            className={`md:hidden p-2 -mr-2 focus:outline-none transition-transform active:scale-95 ${isEstetica ? "text-[#2D2A26]" : "text-slate-900"}`}
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -129,7 +194,9 @@ function LayoutInner({ business, services, palette }) {
           onClick={() => setIsOpen(false)}
         >
           <div
-            className={`absolute top-0 left-0 right-0 bg-white shadow-2xl rounded-b-[2rem] pt-20 pb-8 px-6 flex flex-col gap-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`absolute top-0 left-0 right-0 shadow-2xl rounded-b-[2rem] pt-20 pb-8 px-6 flex flex-col gap-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isEstetica ? "bg-[#FCF9F7]" : "bg-white"
+            } ${
               animateIn
                 ? "translate-y-0 opacity-100"
                 : "-translate-y-full opacity-0"
@@ -138,27 +205,38 @@ function LayoutInner({ business, services, palette }) {
           >
             <NavLink
               to={`/${business.slug}`}
-              className="text-xl font-bold text-slate-800 border-b border-slate-100 py-4"
+              className={`text-xl font-bold border-b py-4 ${isEstetica ? "text-[#2D2A26] border-[#EBE2DA]" : "text-slate-800 border-slate-100"}`}
             >
               Inicio
             </NavLink>
+
             <NavLink
-              to={`/${business.slug}`}
-              className="text-xl font-bold text-slate-800 border-b border-slate-100 py-4"
+              to={isEstetica ? "#" : `/${business.slug}/servicios`}
+              onClick={handleServiciosClick}
+              className={`text-xl font-bold border-b py-4 cursor-pointer ${isEstetica ? "text-[#2D2A26] border-[#EBE2DA]" : "text-slate-800 border-slate-100"}`}
             >
               Servicios
             </NavLink>
+
             <NavLink
               to={`/${business.slug}/contacto`}
-              className="text-xl font-bold text-slate-800 border-b border-slate-100 py-4"
+              className={`text-xl font-bold border-b py-4 ${isEstetica ? "text-[#2D2A26] border-[#EBE2DA]" : "text-slate-800 border-slate-100"}`}
             >
               Contacto
             </NavLink>
             <NavLink
               to={`/${business.slug}/perfil`}
-              className="mt-6 bg-brand text-on-brand font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg hover:opacity-90 transition"
+              className={`mt-6 font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg transition ${
+                isEstetica
+                  ? "bg-[#C98B8B] text-white"
+                  : "bg-brand text-on-brand hover:opacity-90"
+              }`}
             >
-              {customer ? "Mi perfil" : "Reservar turno"}
+              {customer
+                ? "Mi perfil"
+                : isEstetica
+                  ? "Reservar turno"
+                  : "Reservar turno"}
             </NavLink>
           </div>
         </div>
@@ -168,102 +246,175 @@ function LayoutInner({ business, services, palette }) {
         <Outlet />
       </main>
 
-      {isHome && (
+      {isHome && !isEstetica && (
         <AnimateOnScroll>
           <ReviewsCarousel />
         </AnimateOnScroll>
       )}
 
-      {/* FOOTER MINIMALISTA */}
-      <footer className="relative w-full overflow-hidden border-t border-slate-800 mt-auto">
-        <div className="absolute inset-0">
-          <img
-            src={footerBg}
-            alt="Fondo contacto"
-            className="w-full h-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-sm"></div>
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
-            <AnimateOnScroll
-              delay={0}
-              className="order-1 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
-            >
-              <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
-                Ubicación
-              </h3>
-              <div className="flex flex-row items-center md:items-start gap-3">
-                <MapPin size={24} className="text-white shrink-0" />
-                <p className="leading-relaxed text-sm sm:text-lg text-slate-300">
-                  Dirección no especificada
-                </p>
-              </div>
-            </AnimateOnScroll>
-
-            <AnimateOnScroll
-              delay={150}
-              className="order-2 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
-            >
-              <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
-                Seguinos en redes
-              </h3>
-              <div className="flex gap-4">
-                {socialNetworks.length > 0 ? (
-                  socialNetworks.map((network) => (
-                    <a
-                      key={network.category}
-                      href={network.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-on-brand hover:border-brand transition hover:-translate-y-1 text-white capitalize"
-                      title={network.category}
-                    >
-                      <SocialIcon category={network.category} size={20} />
-                    </a>
-                  ))
-                ) : (
-                  <p className="text-slate-500 italic text-sm">
-                    No hay redes cargadas
+      {/* FOOTER */}
+      {isEstetica ? (
+        <footer className="relative w-full bg-[#E5E9E5] border-t border-[#d1d6d1] mt-auto">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
+              <AnimateOnScroll delay={0} className="w-full">
+                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
+                  Ubicación
+                </h3>
+                <div className="flex flex-row items-start gap-3">
+                  <MapPin size={20} className="text-[#7A8A7A] shrink-0 mt-1" />
+                  <p className="leading-relaxed text-sm font-sans text-slate-600">
+                    {business.address || "Dirección no especificada"}
                   </p>
-                )}
-              </div>
-            </AnimateOnScroll>
+                </div>
+              </AnimateOnScroll>
 
-            <AnimateOnScroll
-              delay={300}
-              className="order-3 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full mt-4 md:mt-0 pt-8 md:pt-0 border-t border-white/10 md:border-0"
-            >
-              <h2 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase text-white mb-4">
+              <AnimateOnScroll delay={150} className="w-full">
+                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
+                  Seguinos en redes
+                </h3>
+                <div className="flex gap-4">
+                  {socialNetworks.length > 0 ? (
+                    socialNetworks.map((network) => (
+                      <a
+                        key={network.category}
+                        href={network.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-[#C98B8B] hover:text-white transition hover:-translate-y-1 text-[#7A8A7A] capitalize shadow-sm"
+                        title={network.category}
+                      >
+                        <SocialIcon category={network.category} size={18} />
+                      </a>
+                    ))
+                  ) : (
+                    <p className="text-slate-500 font-sans italic text-sm">
+                      No hay redes cargadas
+                    </p>
+                  )}
+                </div>
+              </AnimateOnScroll>
+
+              <AnimateOnScroll delay={300} className="w-full">
+                <h2 className="text-3xl font-serif italic text-[#2D2A26] mb-4">
+                  {business.name}
+                </h2>
+                <p className="text-sm font-sans text-slate-600 mb-8 leading-relaxed max-w-xs">
+                  Tu bienestar es nuestra prioridad. Reservá tu turno y
+                  consentite.
+                </p>
+                <button
+                  type="button"
+                  className="bg-[#C98B8B] text-white px-6 py-3 rounded-full font-sans font-medium flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full sm:w-auto"
+                >
+                  <MessageCircle size={18} /> Contactar por WhatsApp
+                </button>
+              </AnimateOnScroll>
+            </div>
+          </div>
+          <div className="border-t border-[#d1d6d1] w-full">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 font-sans gap-2">
+              <p className="font-bold text-[#2D2A26] uppercase">
                 {business.name}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-400 mb-8 leading-relaxed max-w-xs mx-auto md:mx-0">
-                Tu próximo turno te está esperando. Escribinos y coordinamos.
               </p>
-              <button
-                type="button"
-                className="bg-brand text-on-brand px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm sm:text-base w-full sm:w-auto"
-              >
-                <MessageCircle size={18} className="sm:w-5 sm:h-5" /> Contactar
-                por WhatsApp
-              </button>
-            </AnimateOnScroll>
+              <p>
+                © {new Date().getFullYear()} {business.name}. Todos los derechos
+                reservados.
+              </p>
+            </div>
           </div>
-        </div>
+        </footer>
+      ) : (
+        <footer className="relative w-full overflow-hidden border-t border-slate-800 mt-auto">
+          <div className="absolute inset-0">
+            <img
+              src={footerBg}
+              alt="Fondo contacto"
+              className="w-full h-full object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-sm"></div>
+          </div>
 
-        <div className="relative z-10 border-t border-white/10 w-full bg-black/40">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs sm:text-sm text-slate-400 gap-2">
-            <p className="font-bold text-white text-sm sm:text-base uppercase">
-              {business.name}
-            </p>
-            <p className="text-center sm:text-right">
-              © {new Date().getFullYear()} {business.name}. Todos los derechos
-              reservados.
-            </p>
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
+              <AnimateOnScroll
+                delay={0}
+                className="order-1 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
+              >
+                <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
+                  Ubicación
+                </h3>
+                <div className="flex flex-row items-center md:items-start gap-3">
+                  <MapPin size={24} className="text-white shrink-0" />
+                  <p className="leading-relaxed text-sm sm:text-lg text-slate-300">
+                    {business.address || "Dirección no especificada"}
+                  </p>
+                </div>
+              </AnimateOnScroll>
+
+              <AnimateOnScroll
+                delay={150}
+                className="order-2 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
+              >
+                <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
+                  Seguinos en redes
+                </h3>
+                <div className="flex gap-4">
+                  {socialNetworks.length > 0 ? (
+                    socialNetworks.map((network) => (
+                      <a
+                        key={network.category}
+                        href={network.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-on-brand hover:border-brand transition hover:-translate-y-1 text-white capitalize"
+                        title={network.category}
+                      >
+                        <SocialIcon category={network.category} size={20} />
+                      </a>
+                    ))
+                  ) : (
+                    <p className="text-slate-500 italic text-sm">
+                      No hay redes cargadas
+                    </p>
+                  )}
+                </div>
+              </AnimateOnScroll>
+
+              <AnimateOnScroll
+                delay={300}
+                className="order-3 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full mt-4 md:mt-0 pt-8 md:pt-0 border-t border-white/10 md:border-0"
+              >
+                <h2 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase text-white mb-4">
+                  {business.name}
+                </h2>
+                <p className="text-sm sm:text-base text-slate-400 mb-8 leading-relaxed max-w-xs mx-auto md:mx-0">
+                  Tu próximo turno te está esperando. Escribinos y coordinamos.
+                </p>
+                <button
+                  type="button"
+                  className="bg-brand text-on-brand px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm sm:text-base w-full sm:w-auto"
+                >
+                  <MessageCircle size={18} className="sm:w-5 sm:h-5" />{" "}
+                  Contactar por WhatsApp
+                </button>
+              </AnimateOnScroll>
+            </div>
           </div>
-        </div>
-      </footer>
+
+          <div className="relative z-10 border-t border-white/10 w-full bg-black/40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs sm:text-sm text-slate-400 gap-2">
+              <p className="font-bold text-white text-sm sm:text-base uppercase">
+                {business.name}
+              </p>
+              <p className="text-center sm:text-right">
+                © {new Date().getFullYear()} {business.name}. Todos los derechos
+                reservados.
+              </p>
+            </div>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
@@ -277,7 +428,18 @@ export default function BookingLayout() {
     fetchBusinessData(slug);
   }, [slug, fetchBusinessData]);
 
-  if (loading) return <SkeletonLoader />;
+  // 👇 Lógica para mostrar el esqueleto correcto dependiendo del tipo de negocio
+  if (loading) {
+    // Si no tenemos el business aún (recién carga), o si el slug es "estetica" (para pruebas)
+    // mostramos el de estética. Si no, el de barbería.
+    // En producción, podés usar lógica del store o un estado global.
+    const isEsteticaLoading = slug === "estetica";
+
+    if (isEsteticaLoading) {
+      return <EsteticaSkeletonLoader />;
+    }
+    return <SkeletonLoader />;
+  }
 
   if (error || !business) {
     return (
