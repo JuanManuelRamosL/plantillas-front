@@ -22,7 +22,7 @@ export default function PaymentPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { business } = useBusinessStore();
-  const { service, expert, date, time, clearBooking } = useBookingStore();
+  const { service, expert, date, time } = useBookingStore(); // 👈 Quitamos clearBooking de acá
   const { customer, loginWithEmail } = useCustomerAuth();
 
   const [loading, setLoading] = useState(false);
@@ -104,13 +104,15 @@ export default function PaymentPage() {
         }),
       });
 
+      // Si hay pasarela de pago (ej: MercadoPago), va para allá
       if (response.checkoutUrl) {
         window.location.href = response.checkoutUrl;
         return;
       }
 
-      clearBooking();
-      navigate(`/${slug}?success=true`);
+      // Si no hay pago, redirigimos a la pantalla de confirmación
+      // 👇 ELIMINAMOS clearBooking DE ACÁ Y REDIRIGIMOS 👇
+      navigate(`/${slug}/confirmado`);
     } catch (err) {
       console.error(err);
       setError(err.message || "Hubo un error al procesar la reserva.");
@@ -206,8 +208,6 @@ export default function PaymentPage() {
                   onSubmit={handleConfirmBooking}
                   className="mt-8 pt-6 border-t border-slate-100"
                 >
-                  {/* 👇 ELIMINADO: El bloque del input de teléfono ya no está */}
-
                   {error && (
                     <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
                       {error}
@@ -217,7 +217,7 @@ export default function PaymentPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-brand text-white font-bold text-lg py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2 shadow-lg shadow-brand/20 disabled:opacity-50"
+                    className="w-full bg-brand text-on-brand font-bold text-lg py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2 shadow-lg shadow-brand/20 disabled:opacity-50"
                   >
                     {loading ? (
                       <Loader2 className="animate-spin" size={20} />

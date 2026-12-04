@@ -1,5 +1,13 @@
-import { Route, Routes, useSearchParams } from "react-router-dom";
+import {
+  Route,
+  Routes,
+  useSearchParams,
+  Navigate,
+  useParams,
+} from "react-router-dom";
 import { useBusinessStore } from "../../store/useBusinessStore";
+
+// 👇 IMPORTACIONES DE LAYOUT Y PÁGINAS
 import BookingLayout from "./BookingLayout";
 import ServicesPage from "./pages/ServicesPage";
 import ExpertPage from "./pages/ExpertPage";
@@ -12,28 +20,32 @@ import LocationPage from "./pages/LocationPage";
 import CoursesPage from "./pages/CoursesPage";
 import AppPage from "./pages/AppPage";
 import ContactPage from "./pages/ContactPage";
+import RequireCustomerAuth from "./auth/RequireCustomerAuth";
 
-// 👇 Ya no importamos RequireCustomerAuth si vamos a quitar la protección por ahora
-// import RequireCustomerAuth from "./auth/RequireCustomerAuth";
+// Plantillas dinámicas y páginas específicas
 import EsteticaHomePage from "./pages/EsteticaHomePage";
+import EsteticaContactPage from "./pages/EsteticaContactPage";
+import BookingSuccessPage from "./pages/BookingSuccessPage";
 
-function DynamicHomePage() {
+function useIsEstetica() {
   const { business } = useBusinessStore();
-  const [searchParams] = useSearchParams();
-
-  const isPreviewEstetica = searchParams.get("preview") === "estetica";
-
-  // Lógica para leer category y normalizar el texto
   const categoryStr = (business?.category || "")
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-  const isEstetica =
+  return (
     categoryStr === "estetica" ||
     categoryStr === "salon" ||
     categoryStr === "belleza" ||
-    categoryStr === "spa";
+    categoryStr === "spa"
+  );
+}
+
+function DynamicHomePage() {
+  const isEstetica = useIsEstetica();
+  const [searchParams] = useSearchParams();
+  const isPreviewEstetica = searchParams.get("preview") === "estetica";
 
   if (isEstetica || isPreviewEstetica) {
     return <EsteticaHomePage />;
@@ -42,18 +54,38 @@ function DynamicHomePage() {
   return <ServicesPage />;
 }
 
+function DynamicContactPage() {
+  const isEstetica = useIsEstetica();
+  if (isEstetica) return <EsteticaContactPage />;
+  return <ContactPage />;
+}
+
+function DynamicServicesPage() {
+  const isEstetica = useIsEstetica();
+  const { slug } = useParams();
+
+  if (isEstetica) {
+    return <Navigate to={`/${slug}`} replace />;
+  }
+
+  return <ServicesPage />;
+}
+
 export default function BookingRoutes() {
   return (
     <Routes>
+      {/* 👇 ACÁ ESTABA EL ERROR: Faltaba esta línea */}
       <Route path="/:slug" element={<BookingLayout />}>
         <Route index element={<DynamicHomePage />} />
 
-        <Route path="servicios" element={<ServicesPage />} />
+        <Route path="servicios" element={<DynamicServicesPage />} />
         <Route path="experto" element={<ExpertPage />} />
         <Route path="fecha" element={<DateTimePage />} />
         <Route path="pago" element={<PaymentPage />} />
 
-        {/* 👇 QUITAMOS RequireCustomerAuth DE ACÁ TEMPORALMENTE */}
+        {/* Ruta para el éxito de la reserva */}
+        <Route path="confirmado" element={<BookingSuccessPage />} />
+
         <Route path="perfil" element={<ProfilePage />} />
 
         <Route path="productos" element={<ProductsPage />} />
@@ -61,7 +93,8 @@ export default function BookingRoutes() {
         <Route path="donde-estamos" element={<LocationPage />} />
         <Route path="cursos" element={<CoursesPage />} />
         <Route path="nuestra-app" element={<AppPage />} />
-        <Route path="contacto" element={<ContactPage />} />
+
+        <Route path="contacto" element={<DynamicContactPage />} />
       </Route>
     </Routes>
   );

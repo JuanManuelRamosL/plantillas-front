@@ -13,11 +13,9 @@ import { PointsProvider } from "./context/PointsContext";
 import { ReviewsProvider } from "./context/ReviewsContext";
 import ReviewsCarousel from "./components/ReviewsCarousel";
 import SkeletonLoader from "./components/SkeletonLoader";
+import EsteticaSkeletonLoader from "./components/EsteticaSkeletonLoader";
 import AnimateOnScroll from "./components/AnimateOnScroll";
 import SocialIcon from "./components/SocialIcon";
-
-// 👇 Importamos el nuevo esqueleto
-import EsteticaSkeletonLoader from "./components/EsteticaSkeletonLoader";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -123,24 +121,32 @@ function LayoutInner({ business, services, palette }) {
         <div className="px-4 sm:px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
           <NavLink
             to={`/${business.slug}`}
-            className="flex items-baseline gap-2"
+            className="flex items-center gap-2"
             onClick={() => setIsOpen(false)}
           >
-            <span
-              className={`text-xl sm:text-3xl uppercase ${
-                isEstetica
-                  ? "font-serif italic tracking-wide text-[#2D2A26]"
-                  : "font-black tracking-tighter text-slate-900"
-              }`}
-            >
-              {business.name}
-            </span>
+            {business.visual?.logoUrl ? (
+              <img
+                src={business.visual.logoUrl}
+                alt={business.name}
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+            ) : (
+              <span
+                className={`text-xl sm:text-3xl uppercase ${
+                  isEstetica
+                    ? "font-serif italic tracking-wide text-[#2D2A26]"
+                    : "font-black tracking-tighter text-slate-900"
+                }`}
+              >
+                {business.name}
+              </span>
+            )}
           </NavLink>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium">
             <NavLink
               to={`/${business.slug}`}
-              className={`transition ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
+              className={`transition ${isEstetica ? "text-slate-600 hover:text-brand" : "text-slate-800 hover:text-brand"}`}
             >
               Inicio
             </NavLink>
@@ -148,25 +154,22 @@ function LayoutInner({ business, services, palette }) {
             <NavLink
               to={isEstetica ? "#" : `/${business.slug}/servicios`}
               onClick={handleServiciosClick}
-              className={`transition cursor-pointer ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
+              className={`transition cursor-pointer ${isEstetica ? "text-slate-600 hover:text-brand" : "text-slate-800 hover:text-brand"}`}
             >
               Servicios
             </NavLink>
 
             <NavLink
               to={`/${business.slug}/contacto`}
-              className={`transition ${isEstetica ? "text-slate-600 hover:text-[#C98B8B]" : "text-slate-800 hover:text-brand"}`}
+              className={`transition ${isEstetica ? "text-slate-600 hover:text-brand" : "text-slate-800 hover:text-brand"}`}
             >
               Contacto
             </NavLink>
 
+            {/* 👇 BOTÓN MI PERFIL DINÁMICO 👇 */}
             <NavLink
               to={`/${business.slug}/perfil`}
-              className={`px-6 py-2.5 rounded-full transition-all shadow-sm font-medium ${
-                isEstetica
-                  ? "bg-[#C98B8B] text-white hover:bg-[#b57c7c]"
-                  : "bg-brand text-on-brand hover:opacity-90 hover:scale-105"
-              }`}
+              className="px-6 py-2.5 rounded-full transition-all shadow-sm font-medium bg-brand text-on-brand hover:opacity-90 hover:scale-105"
             >
               {customer
                 ? "Mi perfil"
@@ -224,13 +227,11 @@ function LayoutInner({ business, services, palette }) {
             >
               Contacto
             </NavLink>
+
+            {/* 👇 BOTÓN MI PERFIL MOBILE DINÁMICO 👇 */}
             <NavLink
               to={`/${business.slug}/perfil`}
-              className={`mt-6 font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg transition ${
-                isEstetica
-                  ? "bg-[#C98B8B] text-white"
-                  : "bg-brand text-on-brand hover:opacity-90"
-              }`}
+              className="mt-6 font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg transition bg-brand text-on-brand hover:opacity-90"
             >
               {customer
                 ? "Mi perfil"
@@ -281,7 +282,7 @@ function LayoutInner({ business, services, palette }) {
                         href={network.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-[#C98B8B] hover:text-white transition hover:-translate-y-1 text-[#7A8A7A] capitalize shadow-sm"
+                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-brand hover:text-on-brand transition hover:-translate-y-1 text-[#7A8A7A] capitalize shadow-sm"
                         title={network.category}
                       >
                         <SocialIcon category={network.category} size={18} />
@@ -303,12 +304,14 @@ function LayoutInner({ business, services, palette }) {
                   Tu bienestar es nuestra prioridad. Reservá tu turno y
                   consentite.
                 </p>
-                <button
-                  type="button"
-                  className="bg-[#C98B8B] text-white px-6 py-3 rounded-full font-sans font-medium flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full sm:w-auto"
+                <a
+                  href={business.visual?.whatsappUrl || "#"}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-brand text-on-brand px-6 py-3 rounded-full font-sans font-medium flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full sm:w-auto"
                 >
                   <MessageCircle size={18} /> Contactar por WhatsApp
-                </button>
+                </a>
               </AnimateOnScroll>
             </div>
           </div>
@@ -391,13 +394,15 @@ function LayoutInner({ business, services, palette }) {
                 <p className="text-sm sm:text-base text-slate-400 mb-8 leading-relaxed max-w-xs mx-auto md:mx-0">
                   Tu próximo turno te está esperando. Escribinos y coordinamos.
                 </p>
-                <button
-                  type="button"
+                <a
+                  href={business.visual?.whatsappUrl || "#"}
+                  target="_blank"
+                  rel="noreferrer"
                   className="bg-brand text-on-brand px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm sm:text-base w-full sm:w-auto"
                 >
                   <MessageCircle size={18} className="sm:w-5 sm:h-5" />{" "}
                   Contactar por WhatsApp
-                </button>
+                </a>
               </AnimateOnScroll>
             </div>
           </div>
@@ -428,12 +433,24 @@ export default function BookingLayout() {
     fetchBusinessData(slug);
   }, [slug, fetchBusinessData]);
 
-  // 👇 Lógica para mostrar el esqueleto correcto dependiendo del tipo de negocio
+  // 👇 CONSOLE LOG PERMANENTE 👇
+  useEffect(() => {
+    if (business) {
+      console.log("=== DATOS COMPLETOS DEL NEGOCIO ===", business);
+      console.log("=== SERVICIOS COMPLETOS ===", services);
+      if (services && services.length > 0) {
+        console.log("=== ESTRUCTURA DEL PRIMER SERVICIO ===", services[0]);
+      }
+    }
+  }, [business, services]);
+  // 👆 FIN DEL CONSOLE LOG 👆
+
   if (loading) {
-    // Si no tenemos el business aún (recién carga), o si el slug es "estetica" (para pruebas)
-    // mostramos el de estética. Si no, el de barbería.
-    // En producción, podés usar lógica del store o un estado global.
-    const isEsteticaLoading = slug === "estetica";
+    const isEsteticaLoading =
+      business?.category?.toLowerCase().includes("estetica") ||
+      slug.includes("estetica") ||
+      slug.includes("salon") ||
+      slug.includes("belleza");
 
     if (isEsteticaLoading) {
       return <EsteticaSkeletonLoader />;
