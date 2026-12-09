@@ -24,7 +24,6 @@ export default function EsteticaHomePage() {
       const minute = now.getMinutes();
       const currentTimeInMinutes = hour * 60 + minute;
 
-      // Definimos los horarios base (se pueden conectar al backend a futuro)
       let openTime = 9 * 60; // 09:00
       let closeTime = 20 * 60; // 20:00
       let isClosedDay = false;
@@ -54,7 +53,6 @@ export default function EsteticaHomePage() {
     };
 
     checkStatus();
-    // Actualizamos cada minuto por si el usuario deja la página abierta
     const interval = setInterval(checkStatus, 60000);
     return () => clearInterval(interval);
   }, []);
@@ -153,10 +151,9 @@ export default function EsteticaHomePage() {
       style={{ backgroundColor: bgCream, color: textDark }}
     >
       {/* 1. HERO SECTION */}
-      <section className="max-w-4xl mx-auto px-6 pt-8 pb-24 text-center md:text-left md:pt-16">
+      <section className="max-w-4xl mx-auto px-6 pt-8 pb-4 text-center md:text-left md:pt-12">
         <div>
           <AnimateOnScroll delay={0}>
-            {/* 👇 INDICADOR DINÁMICO DE ABIERTO/CERRADO 👇 */}
             <div
               className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-sans font-medium mb-6 transition-colors ${
                 currentStatus.open
@@ -175,23 +172,15 @@ export default function EsteticaHomePage() {
 
           <AnimateOnScroll delay={150}>
             <h1 className="text-5xl md:text-7xl leading-tight mb-6">
-              Tu piel, <span className="italic text-brand">en calma.</span>
+              {business.name}
             </h1>
-          </AnimateOnScroll>
-
-          <AnimateOnScroll delay={300}>
-            <p className="text-lg text-slate-600 font-sans mb-6 max-w-xl leading-relaxed mx-auto md:mx-0">
-              Tratamientos faciales y corporales, depilación definitiva y
-              cuidado de cejas y pestañas. Atención personalizada con turno
-              previo.
-            </p>
           </AnimateOnScroll>
 
           <AnimateOnScroll delay={350}>
             <div className="flex justify-center md:justify-start">
               <Link
                 to={`/${slug}/contacto`}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100/80 border border-gray-200 rounded-full text-sm font-sans text-slate-600 mb-8 shadow-sm hover:bg-gray-200 hover:border-gray-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100/80 border border-gray-200 rounded-full text-sm font-sans text-slate-600 mb-4 shadow-sm hover:bg-gray-200 hover:border-gray-300 transition-colors cursor-pointer"
               >
                 <MapPin size={16} className="text-slate-500" />
                 <span>{business.address || "Dirección no especificada"}</span>
@@ -238,7 +227,7 @@ export default function EsteticaHomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {Object.entries(groupedServices).map(([category, items], index) => (
               <AnimateOnScroll key={category} delay={index * 200}>
-                <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 h-full">
+                <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 h-full">
                   <AnimateOnScroll delay={150}>
                     <h3 className="text-2xl italic mb-6 text-slate-800">
                       {category}
@@ -251,26 +240,45 @@ export default function EsteticaHomePage() {
                         key={service.id}
                         delay={250 + sIndex * 100}
                       >
-                        <div className="flex justify-between items-start gap-4 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
-                          <div>
-                            <h4 className="font-semibold text-slate-900">
-                              {service.name}
-                            </h4>
-                            <p className="text-xs text-slate-500 mt-1">
-                              {service.description || "Tratamiento profesional"}{" "}
-                              · {service.duration || 60} min
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-sm font-bold text-slate-700">
-                              ${service.price}
-                            </span>
-                            <button
-                              onClick={() => handleReservar(service)}
-                              className="text-xs px-4 py-1.5 rounded-full text-on-brand bg-brand transition hover:opacity-80"
-                            >
-                              Reservar
-                            </button>
+                        <div className="flex gap-4 border-b border-slate-50 pb-5 last:border-0 last:pb-0 items-start">
+                          {/* 👇 IMAGEN DEL SERVICIO (Si existe) 👇 */}
+                          {service.imageUrl && (
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 bg-slate-100">
+                              <img
+                                src={service.imageUrl}
+                                alt={service.name}
+                                className="w-full h-full object-cover"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
+
+                          {/* DETALLES DEL SERVICIO */}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex justify-between items-start gap-2">
+                              <div>
+                                <h4 className="font-semibold text-slate-900 leading-tight">
+                                  {service.name}
+                                </h4>
+                                <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                                  {service.description ||
+                                    "Tratamiento profesional"}{" "}
+                                  · {service.duration || 60} min
+                                </p>
+                              </div>
+                              <span className="text-sm font-bold text-slate-700 shrink-0 mt-0.5">
+                                ${service.price}
+                              </span>
+                            </div>
+
+                            <div className="flex justify-end mt-3">
+                              <button
+                                onClick={() => handleReservar(service)}
+                                className="text-xs px-4 py-1.5 rounded-full text-on-brand bg-brand transition hover:opacity-80 font-medium"
+                              >
+                                Reservar
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </AnimateOnScroll>

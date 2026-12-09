@@ -166,7 +166,6 @@ function LayoutInner({ business, services, palette }) {
               Contacto
             </NavLink>
 
-            {/* 👇 BOTÓN MI PERFIL DINÁMICO 👇 */}
             <NavLink
               to={`/${business.slug}/perfil`}
               className="px-6 py-2.5 rounded-full transition-all shadow-sm font-medium bg-brand text-on-brand hover:opacity-90 hover:scale-105"
@@ -228,7 +227,6 @@ function LayoutInner({ business, services, palette }) {
               Contacto
             </NavLink>
 
-            {/* 👇 BOTÓN MI PERFIL MOBILE DINÁMICO 👇 */}
             <NavLink
               to={`/${business.slug}/perfil`}
               className="mt-6 font-bold text-center px-6 py-3.5 rounded-full shadow-lg text-lg transition bg-brand text-on-brand hover:opacity-90"
@@ -256,9 +254,22 @@ function LayoutInner({ business, services, palette }) {
       {/* FOOTER */}
       {isEstetica ? (
         <footer className="relative w-full bg-[#E5E9E5] border-t border-[#d1d6d1] mt-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
-              <AnimateOnScroll delay={0} className="w-full">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-8">
+            {/* Grilla de 3 columnas para la info */}
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start mb-12">
+              {/* MARCA */}
+              <AnimateOnScroll delay={0} className="w-full order-1">
+                <h2 className="text-3xl font-serif italic text-[#2D2A26] mb-4">
+                  {business.name}
+                </h2>
+                <p className="text-sm font-sans text-slate-600 leading-relaxed max-w-xs">
+                  Tu bienestar es nuestra prioridad. Reservá tu turno y
+                  consentite.
+                </p>
+              </AnimateOnScroll>
+
+              {/* UBICACIÓN */}
+              <AnimateOnScroll delay={150} className="w-full order-2">
                 <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
                   Ubicación
                 </h3>
@@ -270,7 +281,8 @@ function LayoutInner({ business, services, palette }) {
                 </div>
               </AnimateOnScroll>
 
-              <AnimateOnScroll delay={150} className="w-full">
+              {/* REDES SOCIALES */}
+              <AnimateOnScroll delay={300} className="w-full order-3">
                 <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
                   Seguinos en redes
                 </h3>
@@ -295,26 +307,21 @@ function LayoutInner({ business, services, palette }) {
                   )}
                 </div>
               </AnimateOnScroll>
-
-              <AnimateOnScroll delay={300} className="w-full">
-                <h2 className="text-3xl font-serif italic text-[#2D2A26] mb-4">
-                  {business.name}
-                </h2>
-                <p className="text-sm font-sans text-slate-600 mb-8 leading-relaxed max-w-xs">
-                  Tu bienestar es nuestra prioridad. Reservá tu turno y
-                  consentite.
-                </p>
-                <a
-                  href={business.visual?.whatsappUrl || "#"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-brand text-on-brand px-6 py-3 rounded-full font-sans font-medium flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full sm:w-auto"
-                >
-                  <MessageCircle size={18} /> Contactar por WhatsApp
-                </a>
-              </AnimateOnScroll>
             </div>
+
+            {/* 👇 BOTÓN DE WHATSAPP AL FINAL DE TODO EL CONTENIDO 👇 */}
+            <AnimateOnScroll delay={450} className="w-full">
+              <a
+                href={business.visual?.whatsappUrl || "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="bg-brand text-on-brand px-6 py-4 rounded-2xl font-sans font-bold flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full"
+              >
+                <MessageCircle size={20} /> Contactar por WhatsApp
+              </a>
+            </AnimateOnScroll>
           </div>
+
           <div className="border-t border-[#d1d6d1] w-full">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 font-sans gap-2">
               <p className="font-bold text-[#2D2A26] uppercase">

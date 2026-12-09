@@ -7,7 +7,6 @@ import {
 } from "react-router-dom";
 import { useBusinessStore } from "../../store/useBusinessStore";
 
-// 👇 IMPORTACIONES DE LAYOUT Y PÁGINAS
 import BookingLayout from "./BookingLayout";
 import ServicesPage from "./pages/ServicesPage";
 import ExpertPage from "./pages/ExpertPage";
@@ -20,12 +19,12 @@ import LocationPage from "./pages/LocationPage";
 import CoursesPage from "./pages/CoursesPage";
 import AppPage from "./pages/AppPage";
 import ContactPage from "./pages/ContactPage";
-import RequireCustomerAuth from "./auth/RequireCustomerAuth";
 
-// Plantillas dinámicas y páginas específicas
+// 👇 Importamos la nueva página
+import TurnoDetailPage from "./pages/TurnoDetailPage";
+
 import EsteticaHomePage from "./pages/EsteticaHomePage";
 import EsteticaContactPage from "./pages/EsteticaContactPage";
-import BookingSuccessPage from "./pages/BookingSuccessPage";
 
 function useIsEstetica() {
   const { business } = useBusinessStore();
@@ -74,26 +73,23 @@ function DynamicServicesPage() {
 export default function BookingRoutes() {
   return (
     <Routes>
-      {/* 👇 ACÁ ESTABA EL ERROR: Faltaba esta línea */}
       <Route path="/:slug" element={<BookingLayout />}>
         <Route index element={<DynamicHomePage />} />
-
         <Route path="servicios" element={<DynamicServicesPage />} />
         <Route path="experto" element={<ExpertPage />} />
         <Route path="fecha" element={<DateTimePage />} />
         <Route path="pago" element={<PaymentPage />} />
 
-        {/* Ruta para el éxito de la reserva */}
-        <Route path="confirmado" element={<BookingSuccessPage />} />
+        {/* 👇 NUEVA RUTA CON Y SIN ID 👇 */}
+        <Route path="detalle-turno" element={<TurnoDetailPage />} />
+        <Route path="detalle-turno/:id" element={<TurnoDetailPage />} />
 
         <Route path="perfil" element={<ProfilePage />} />
-
         <Route path="productos" element={<ProductsPage />} />
         <Route path="ingresar" element={<CustomerLoginPage />} />
         <Route path="donde-estamos" element={<LocationPage />} />
         <Route path="cursos" element={<CoursesPage />} />
         <Route path="nuestra-app" element={<AppPage />} />
-
         <Route path="contacto" element={<DynamicContactPage />} />
       </Route>
     </Routes>

@@ -22,18 +22,16 @@ export default function PaymentPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { business } = useBusinessStore();
-  const { service, expert, date, time } = useBookingStore(); // 👈 Quitamos clearBooking de acá
+  const { service, expert, date, time } = useBookingStore();
   const { customer, loginWithEmail } = useCustomerAuth();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Datos para la reserva
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
 
-  // Estados para el Auth Form
   const [authMode, setAuthMode] = useState("login");
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState(null);
@@ -51,7 +49,6 @@ export default function PaymentPage() {
     return <Navigate to={`/${slug}`} replace />;
   }
 
-  // --- 1. LÓGICA DE AUTENTICACIÓN ---
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthLoading(true);
@@ -83,7 +80,6 @@ export default function PaymentPage() {
     }
   };
 
-  // --- 2. LÓGICA DE RESERVA ---
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -99,20 +95,17 @@ export default function PaymentPage() {
           client: {
             name: name || customer?.name,
             email: email || customer?.email,
-            phone: phone || "0000000000", // Fallback por si el back lo exige
+            phone: phone || "0000000000",
           },
         }),
       });
 
-      // Si hay pasarela de pago (ej: MercadoPago), va para allá
       if (response.checkoutUrl) {
         window.location.href = response.checkoutUrl;
         return;
       }
 
-      // Si no hay pago, redirigimos a la pantalla de confirmación
-      // 👇 ELIMINAMOS clearBooking DE ACÁ Y REDIRIGIMOS 👇
-      navigate(`/${slug}/confirmado`);
+      navigate(`/${slug}/detalle-turno`);
     } catch (err) {
       console.error(err);
       setError(err.message || "Hubo un error al procesar la reserva.");
@@ -121,20 +114,30 @@ export default function PaymentPage() {
     }
   };
 
-  // Renderizamos el componente de Resumen
+  // 👇 REDISEÑO DEL RESUMEN CON TIPOGRAFÍA ADECUADA 👇
   const renderSummary = () => (
-    <div className="space-y-4">
+    <div className="space-y-6 font-sans">
       <div>
-        <p className="text-xs text-slate-500 mb-1">Servicio</p>
-        <p className="text-lg font-bold text-slate-900">{service.name}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand mb-1">
+          Servicio
+        </p>
+        <p className="text-xl font-serif text-slate-900 leading-tight">
+          {service.name}
+        </p>
       </div>
       <div>
-        <p className="text-xs text-slate-500 mb-1">Profesional</p>
-        <p className="text-lg font-bold text-slate-900">{expert.name}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand mb-1">
+          Profesional
+        </p>
+        <p className="text-xl font-serif text-slate-900 leading-tight">
+          {expert.name}
+        </p>
       </div>
       <div>
-        <p className="text-xs text-slate-500 mb-1">Fecha y hora</p>
-        <p className="text-lg font-bold text-slate-900">
+        <p className="text-xs font-bold uppercase tracking-wider text-brand mb-1">
+          Fecha y hora
+        </p>
+        <p className="text-xl font-serif text-slate-900 leading-tight capitalize">
           {new Date(date).toLocaleDateString("es-AR", {
             weekday: "long",
             day: "numeric",
@@ -144,17 +147,19 @@ export default function PaymentPage() {
         </p>
       </div>
 
-      <div className="pt-4 border-t border-slate-100 mt-4">
-        <div className="flex justify-between items-center mb-2">
-          <p className="text-slate-500">Precio total</p>
-          <p className="text-xl font-bold text-slate-900">
+      <div className="pt-6 border-t border-slate-200 mt-6">
+        <div className="flex justify-between items-center mb-2 font-sans">
+          <p className="text-slate-500 font-medium">Precio total</p>
+          <p className="text-2xl font-serif font-black text-slate-900">
             ${service.price.toLocaleString("es-AR")}
           </p>
         </div>
         {business?.depositMode !== "none" && (
-          <div className="flex justify-between items-center text-brand">
-            <p className="font-bold">Seña a pagar</p>
-            <p className="text-xl font-black">
+          <div className="flex justify-between items-center text-brand font-sans">
+            <p className="font-bold text-sm uppercase tracking-wider">
+              Seña a pagar
+            </p>
+            <p className="text-2xl font-serif font-black">
               $
               {business?.depositMode === "fixed"
                 ? business.depositValue.toLocaleString("es-AR")
@@ -180,12 +185,12 @@ export default function PaymentPage() {
         </button>
 
         <AnimateOnScroll>
-          <header className="mb-10">
+          <header className="mb-10 text-center md:text-left">
             <h1 className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 leading-none mb-4">
               Confirmá tu turno
             </h1>
             <p className="text-slate-500 text-lg">
-              Revisá los datos y completá tu información.
+              Revisá que los datos sean correctos
             </p>
           </header>
         </AnimateOnScroll>
@@ -195,14 +200,13 @@ export default function PaymentPage() {
         >
           {/* TARJETA DE RESUMEN */}
           <AnimateOnScroll delay={100}>
-            <Card className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full flex flex-col">
-              <h3 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-6">
+            <Card className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full flex flex-col shadow-sm">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-8 font-sans">
                 Resumen del turno
               </h3>
 
               <div className="flex-1">{renderSummary()}</div>
 
-              {/* Si está logueado, el botón de pago va acá */}
               {customer && (
                 <form
                   onSubmit={handleConfirmBooking}
@@ -217,7 +221,7 @@ export default function PaymentPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-brand text-on-brand font-bold text-lg py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2 shadow-lg shadow-brand/20 disabled:opacity-50"
+                    className="w-full bg-brand text-on-brand font-bold text-lg py-4 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2 shadow-lg shadow-brand/20 disabled:opacity-50 font-sans"
                   >
                     {loading ? (
                       <Loader2 className="animate-spin" size={20} />
@@ -229,7 +233,7 @@ export default function PaymentPage() {
                       : "Confirmar turno"}
                   </button>
 
-                  <p className="mt-4 text-xs text-center text-slate-400 flex items-center justify-center gap-1">
+                  <p className="mt-4 text-xs text-center text-slate-400 flex items-center justify-center gap-1 font-sans">
                     <ShieldCheck size={14} /> Pago seguro
                   </p>
                 </form>
@@ -240,8 +244,8 @@ export default function PaymentPage() {
           {/* TARJETA DE LOGIN/REGISTRO (Solo si no está logueado) */}
           {!customer && (
             <AnimateOnScroll delay={200}>
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full">
-                <div className="flex gap-4 mb-6 border-b border-slate-100 pb-2">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full shadow-sm">
+                <div className="flex gap-4 mb-6 border-b border-slate-100 pb-2 font-sans">
                   <button
                     onClick={() => setAuthMode("login")}
                     className={`text-sm font-bold pb-2 ${authMode === "login" ? "text-brand border-b-2 border-brand" : "text-slate-400"}`}
@@ -259,7 +263,7 @@ export default function PaymentPage() {
                 <form onSubmit={handleAuthSubmit} className="space-y-4">
                   {authMode === "register" && (
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                      <label className="block text-sm font-medium text-slate-700 mb-1 font-sans">
                         Nombre completo
                       </label>
                       <div className="relative">
@@ -272,7 +276,7 @@ export default function PaymentPage() {
                           required
                           value={name}
                           onChange={(e) => setName(e.target.value)}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 font-sans"
                           placeholder="Ej: Juan Pérez"
                         />
                       </div>
@@ -280,7 +284,7 @@ export default function PaymentPage() {
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1 font-sans">
                       Email
                     </label>
                     <div className="relative">
@@ -293,7 +297,7 @@ export default function PaymentPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 font-sans"
                         placeholder="tu@email.com"
                       />
                     </div>
@@ -301,7 +305,7 @@ export default function PaymentPage() {
 
                   {authMode === "register" && (
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-1">
+                      <label className="block text-sm font-medium text-slate-700 mb-1 font-sans">
                         Teléfono de contacto
                       </label>
                       <div className="relative">
@@ -314,7 +318,7 @@ export default function PaymentPage() {
                           required
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 font-sans"
                           placeholder="Ej: 11 2345 6789"
                         />
                       </div>
@@ -322,7 +326,7 @@ export default function PaymentPage() {
                   )}
 
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                    <label className="block text-sm font-medium text-slate-700 mb-1 font-sans">
                       Contraseña
                     </label>
                     <div className="relative">
@@ -335,7 +339,7 @@ export default function PaymentPage() {
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30"
+                        className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand/30 font-sans"
                         placeholder="Mínimo 8 caracteres"
                         minLength={8}
                       />
@@ -343,7 +347,7 @@ export default function PaymentPage() {
                   </div>
 
                   {authError && (
-                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
+                    <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100 font-sans">
                       {authError}
                     </div>
                   )}
@@ -351,7 +355,7 @@ export default function PaymentPage() {
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition flex justify-center gap-2"
+                    className="w-full bg-slate-900 text-white font-bold py-3 rounded-xl hover:bg-slate-800 transition flex justify-center gap-2 font-sans"
                   >
                     {authLoading ? (
                       <Loader2 className="animate-spin" size={20} />
