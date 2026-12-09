@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, Link } from "react-router-dom";
 import {
   Calendar,
   Clock,
   Scissors,
   LogOut,
-  Ticket,
   QrCode,
   MessageSquare,
   Award,
   AlertCircle,
+  ChevronRight,
 } from "lucide-react";
 import { useBusinessStore } from "../../../store/useBusinessStore";
 import { useBookings } from "../context/BookingsContext";
@@ -22,14 +22,13 @@ import Button from "../components/ui/Button";
 import EmptyState from "../components/ui/EmptyState";
 import QrScannerModal from "../components/QrScannerModal";
 import StarRating from "../components/StarRating";
-import AnimateOnScroll from "../components/AnimateOnScroll"; // 👈 Importamos el componente
+import AnimateOnScroll from "../components/AnimateOnScroll";
 
 export default function ProfilePage() {
   const { slug } = useParams();
   const navigate = useNavigate();
 
   const { business } = useBusinessStore();
-
   const { bookings } = useBookings();
   const { customer, logout } = useCustomerAuth();
   const { points } = usePoints();
@@ -74,7 +73,7 @@ export default function ProfilePage() {
     .filter((b) => b.businessSlug === business.slug)
     .map((b) => ({ ...b, dateTime: new Date(b.dateTime) }));
 
-  const upcoming = businessBookings
+  const activeBookings = businessBookings
     .filter(
       (b) =>
         b.dateTime >= now &&
@@ -83,7 +82,7 @@ export default function ProfilePage() {
     )
     .sort((a, b) => a.dateTime - b.dateTime);
 
-  const past = businessBookings
+  const pastBookings = businessBookings
     .filter(
       (b) =>
         b.dateTime < now ||
@@ -92,7 +91,7 @@ export default function ProfilePage() {
     )
     .sort((a, b) => b.dateTime - a.dateTime);
 
-  const next = upcoming[0] ?? null;
+  const nextBooking = activeBookings[0] ?? null;
 
   const handleLogout = () => {
     logout();
@@ -119,7 +118,6 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-2xl mx-auto py-8 px-4 sm:px-0 overflow-hidden">
-      {/* Header del perfil */}
       <AnimateOnScroll delay={0}>
         <div className="flex items-center gap-3 mb-6">
           <div className="w-12 h-12 rounded-full bg-brand/10 text-brand flex items-center justify-center font-semibold text-lg">
@@ -140,9 +138,8 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* Puntos de fidelidad + Escáner QR */}
       <AnimateOnScroll delay={150}>
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        <div className="grid grid-cols-2 gap-3 mb-8">
           <Card className="p-4 flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <Award size={18} />
@@ -171,108 +168,166 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* Próximo turno */}
+      {/* 👇 SECCIÓN: TURNOS ACTIVOS 👇 */}
       <AnimateOnScroll delay={300}>
-        {next ? (
-          <Card className="p-5 mb-6">
-            <div className="flex-1 min-w-0">
-              <Badge tone={next.status === "confirmed" ? "success" : "brand"}>
-                {labelForStatus(next.status)}
-              </Badge>
-              <h3 className="mt-2 text-lg font-semibold text-slate-900">
-                {next.serviceName}
-              </h3>
-              <p className="text-sm text-slate-500">con {next.expertName}</p>
+        <div className="mb-8">
+          <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
+            <Calendar size={16} className="text-brand" /> Turnos Activos
+          </h3>
 
-              <div className="mt-3 space-y-1 text-sm">
-                <p className="flex items-center gap-1.5 text-slate-700">
-                  <Calendar size={14} className="text-slate-400" />
-                  {next.dateTime.toLocaleDateString("es-AR", {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                  })}
-                </p>
-                <p className="flex items-center gap-1.5 text-slate-700">
-                  <Clock size={14} className="text-slate-400" />
-                  {next.dateTime.toLocaleTimeString("es-AR", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}{" "}
-                  hs
-                </p>
-                {next.hasDeposit && (
-                  <p className="text-xs text-slate-500">
-                    Seña pagada:{" "}
-                    <span className="font-medium">
-                      ${next.depositAmount.toLocaleString("es-AR")}
+          {nextBooking ? (
+            <div className="space-y-3">
+              {/* Primer turno (Destacado) */}
+              <Link
+                to={`/${slug}/detalle-turno/${nextBooking.id}`}
+                className="block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition group"
+              >
+                <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Badge
+                        tone={
+                          nextBooking.status === "confirmed"
+                            ? "success"
+                            : "brand"
+                        }
+                      >
+                        {labelForStatus(nextBooking.status)}
+                      </Badge>
+                      <span className="text-xs text-slate-400">
+                        #{nextBooking.id.split("-")[1] || nextBooking.id}
+                      </span>
+                    </div>
+                    <h4 className="text-xl font-bold text-slate-900 mb-1">
+                      {nextBooking.serviceName}
+                    </h4>
+                    <p className="text-sm text-slate-500 mb-3">
+                      con {nextBooking.expertName}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-slate-700 bg-slate-50 p-2 rounded-lg">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar size={14} className="text-slate-400" />
+                        {nextBooking.dateTime.toLocaleDateString("es-AR", {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                        })}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Clock size={14} className="text-slate-400" />
+                        {nextBooking.dateTime.toLocaleTimeString("es-AR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}{" "}
+                        hs
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 flex items-center justify-between sm:justify-end gap-3 mt-4 sm:mt-0 border-t sm:border-t-0 border-slate-100 pt-4 sm:pt-0">
+                    <span className="text-sm font-bold text-brand group-hover:underline">
+                      Ver detalle
                     </span>
-                  </p>
-                )}
-                {next.couponCode && (
-                  <p className="flex items-center gap-1 text-xs text-emerald-700 bg-emerald-50 rounded-lg px-2 py-1 w-fit">
-                    <Ticket size={12} />
-                    Cupón{" "}
-                    <span className="font-semibold">{next.couponCode}</span>
-                    {typeof next.discountAmount === "number" &&
-                      next.discountAmount > 0 && (
-                        <span className="text-emerald-600">
-                          · -${next.discountAmount.toLocaleString("es-AR")}
-                        </span>
-                      )}
-                  </p>
-                )}
-              </div>
+                    <div className="w-8 h-8 rounded-full bg-brand/10 text-brand flex items-center justify-center group-hover:bg-brand group-hover:text-on-brand transition">
+                      <ChevronRight size={18} />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+
+              {/* Otros turnos activos (Si hay más de 1) */}
+              {activeBookings.slice(1).map((b) => (
+                <Link
+                  key={b.id}
+                  to={`/${slug}/detalle-turno/${b.id}`}
+                  className="block bg-white rounded-xl shadow-sm border border-slate-200 hover:border-brand/50 hover:shadow-md transition"
+                >
+                  <div className="p-4 flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
+                      <Scissors size={18} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">
+                        {b.serviceName}
+                      </p>
+                      <p className="text-xs text-slate-500 truncate mt-0.5">
+                        {b.expertName} ·{" "}
+                        {b.dateTime.toLocaleDateString("es-AR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                        })}{" "}
+                        a las{" "}
+                        {b.dateTime.toLocaleTimeString("es-AR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    </div>
+                    <Badge tone="neutral">{labelForStatus(b.status)}</Badge>
+                    <ChevronRight size={16} className="text-slate-300" />
+                  </div>
+                </Link>
+              ))}
             </div>
-          </Card>
-        ) : (
-          <EmptyState
-            title="No tenés turnos próximos"
-            description="Reservá tu primer turno desde la pestaña de Turnos."
-            action={
-              <Button onClick={() => navigate(`/${slug}`)}>
-                <Scissors size={14} /> Reservar turno
-              </Button>
-            }
-          />
-        )}
+          ) : (
+            <EmptyState
+              title="No tenés turnos activos"
+              description="Reservá tu primer turno para que aparezca acá."
+              action={
+                <Button onClick={() => navigate(`/${slug}`)}>
+                  <Scissors size={14} /> Reservar turno
+                </Button>
+              }
+            />
+          )}
+        </div>
       </AnimateOnScroll>
 
-      {/* Próximos turnos */}
-      {upcoming.length > 1 && (
-        <AnimateOnScroll delay={450}>
-          <h3 className="text-sm font-medium text-slate-700 mb-3 mt-6">
-            Próximos turnos
-          </h3>
-          <div className="grid gap-2 mb-6">
-            {upcoming.slice(1).map((b) => (
-              <BookingRow key={b.id} booking={b} />
-            ))}
-          </div>
-        </AnimateOnScroll>
-      )}
-
-      {/* Historial */}
-      <AnimateOnScroll delay={upcoming.length > 1 ? 600 : 450}>
-        <h3 className="text-sm font-medium text-slate-700 mb-3 mt-6">
+      {/* HISTORIAL */}
+      <AnimateOnScroll delay={activeBookings.length > 1 ? 600 : 450}>
+        <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 mt-8">
           Historial
         </h3>
         <div className="grid gap-2 mb-8">
-          {past.length === 0 && (
+          {pastBookings.length === 0 && (
             <p className="text-sm text-slate-500">
               Aún no tenés turnos anteriores.
             </p>
           )}
-          {past.map((b) => (
-            <BookingRow key={b.id} booking={b} />
+          {pastBookings.map((b) => (
+            <Link
+              key={b.id}
+              to={`/${slug}/detalle-turno/${b.id}`}
+              className="block bg-white rounded-xl border border-slate-200 hover:bg-slate-50 transition"
+            >
+              <div className="p-4 flex items-center gap-3 opacity-70">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+                  <Scissors size={18} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-slate-900 truncate">
+                    {b.serviceName}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                    {b.dateTime.toLocaleDateString("es-AR", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
+                <Badge tone="neutral">{labelForStatus(b.status)}</Badge>
+              </div>
+            </Link>
           ))}
         </div>
       </AnimateOnScroll>
 
       {/* Comentarios */}
-      <AnimateOnScroll delay={upcoming.length > 1 ? 750 : 600}>
-        <div className="border-t border-slate-100 pt-6">
-          <h3 className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-1.5">
+      <AnimateOnScroll delay={activeBookings.length > 1 ? 750 : 600}>
+        <div className="border-t border-slate-100 pt-8">
+          <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
             <MessageSquare size={16} /> Dejá tu comentario
           </h3>
 
@@ -282,16 +337,16 @@ export default function ProfilePage() {
             </div>
           )}
 
-          <Card className="p-4 mb-4">
-            <form onSubmit={handleSubmitReview} className="space-y-3">
+          <Card className="p-5 mb-4 shadow-sm border-slate-200">
+            <form onSubmit={handleSubmitReview} className="space-y-4">
               <div>
-                <p className="text-xs text-slate-600 mb-1">
+                <p className="text-xs text-slate-600 mb-1 font-medium">
                   ¿Cómo fue tu experiencia?
                 </p>
                 <StarRating
                   value={reviewRating}
                   onChange={setReviewRating}
-                  size={22}
+                  size={24}
                 />
               </div>
               <div>
@@ -307,19 +362,19 @@ export default function ProfilePage() {
                 type="submit"
                 disabled={reviewRating === 0 || !reviewText.trim()}
                 size="sm"
+                className="w-full sm:w-auto"
               >
                 Enviar comentario
               </Button>
             </form>
           </Card>
 
-          {/* Lista de comentarios */}
           {reviews.length > 0 && (
             <div className="grid gap-2">
               {reviews.slice(0, 3).map((r) => (
-                <Card key={r.id} className="p-3">
+                <Card key={r.id} className="p-4 border-slate-100">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-slate-800">
+                    <span className="text-xs font-bold text-slate-800">
                       {r.customerName}
                     </span>
                     <StarRating value={r.rating} size={12} readOnly />
@@ -332,57 +387,12 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* Modal del escáner */}
       <QrScannerModal
         open={scannerOpen}
         onClose={() => setScannerOpen(false)}
         onScan={handleScan}
       />
     </div>
-  );
-}
-
-function BookingRow({ booking }) {
-  return (
-    <Card className="p-3">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
-          <Scissors size={16} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-slate-900 truncate">
-            {booking.serviceName}
-          </p>
-          <p className="text-xs text-slate-500 truncate">
-            {booking.expertName} ·{" "}
-            {booking.dateTime.toLocaleDateString("es-AR", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })}{" "}
-            ·{" "}
-            {booking.dateTime.toLocaleTimeString("es-AR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-        </div>
-        <Badge tone="neutral">{labelForStatus(booking.status)}</Badge>
-      </div>
-
-      {booking.couponCode && (
-        <div className="mt-2 ml-12 inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 rounded-md px-2 py-0.5">
-          <Ticket size={10} />
-          Cupón <span className="font-semibold">{booking.couponCode}</span>
-          {typeof booking.discountAmount === "number" &&
-            booking.discountAmount > 0 && (
-              <span className="text-emerald-600">
-                · -${booking.discountAmount.toLocaleString("es-AR")}
-              </span>
-            )}
-        </div>
-      )}
-    </Card>
   );
 }
 

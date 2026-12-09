@@ -14,6 +14,7 @@ import {
 import { useBusinessStore } from "../../../store/useBusinessStore";
 import { useBookingStore } from "../../../store/useBookingStore";
 import { useCustomerAuth } from "../auth/CustomerAuthContext";
+import { useBookings } from "../context/BookingsContext"; // 👈 Importamos
 import { apiFetch } from "../../../api/client";
 import Card from "../components/ui/Card";
 import AnimateOnScroll from "../components/AnimateOnScroll";
@@ -24,6 +25,7 @@ export default function PaymentPage() {
   const { business } = useBusinessStore();
   const { service, expert, date, time } = useBookingStore();
   const { customer, loginWithEmail } = useCustomerAuth();
+  const { addBooking } = useBookings(); // 👈 Usamos addBooking
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -80,6 +82,8 @@ export default function PaymentPage() {
     }
   };
 
+  // ... (importaciones y lógica anterior)
+
   const handleConfirmBooking = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -105,6 +109,26 @@ export default function PaymentPage() {
         return;
       }
 
+      // 👇 GUARDAMOS LAS FOTOS TAMBIÉN 👇
+      const newBooking = {
+        id: response.id || `apt-${Date.now()}`,
+        businessSlug: business.slug,
+        serviceName: service.name,
+        expertName: expert.name,
+        serviceImage: service.imageUrl || null, // Asumiendo que la API usa imageUrl
+        expertImage: expert.imageUrl || expert.avatarUrl || null, // Ajustá según tu backend
+        dateTime: date,
+        time: time,
+        status: "confirmed",
+        hasDeposit: business?.depositMode !== "none",
+        depositAmount:
+          business?.depositMode === "fixed"
+            ? business.depositValue
+            : (service.price * (business?.depositValue || 0)) / 100,
+      };
+
+      addBooking(newBooking);
+
       navigate(`/${slug}/detalle-turno`);
     } catch (err) {
       console.error(err);
@@ -114,7 +138,6 @@ export default function PaymentPage() {
     }
   };
 
-  // 👇 REDISEÑO DEL RESUMEN CON TIPOGRAFÍA ADECUADA 👇
   const renderSummary = () => (
     <div className="space-y-6 font-sans">
       <div>
@@ -198,7 +221,6 @@ export default function PaymentPage() {
         <div
           className={`grid grid-cols-1 ${!customer ? "md:grid-cols-2" : "max-w-xl mx-auto"} gap-8`}
         >
-          {/* TARJETA DE RESUMEN */}
           <AnimateOnScroll delay={100}>
             <Card className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full flex flex-col shadow-sm">
               <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-8 font-sans">
@@ -241,7 +263,6 @@ export default function PaymentPage() {
             </Card>
           </AnimateOnScroll>
 
-          {/* TARJETA DE LOGIN/REGISTRO (Solo si no está logueado) */}
           {!customer && (
             <AnimateOnScroll delay={200}>
               <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 h-full shadow-sm">
