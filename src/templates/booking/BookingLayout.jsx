@@ -56,6 +56,20 @@ function LayoutInner({ business, services, palette }) {
     location.pathname === `/${business.slug}` ||
     location.pathname === `/${business.slug}/`;
 
+  // 👇 EFECTO PARA EL FAVICON DINÁMICO 👇
+  useEffect(() => {
+    if (business?.visual?.logoUrl) {
+      let link = document.querySelector("link[rel~='icon']");
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+      link.href = business.visual.logoUrl;
+    }
+  }, [business?.visual?.logoUrl]);
+  // 👆 FIN DEL FAVICON 👆
+
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
@@ -255,9 +269,7 @@ function LayoutInner({ business, services, palette }) {
       {isEstetica ? (
         <footer className="relative w-full bg-[#E5E9E5] border-t border-[#d1d6d1] mt-auto">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-8">
-            {/* Grilla de 3 columnas para la info */}
             <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start mb-12">
-              {/* MARCA */}
               <AnimateOnScroll delay={0} className="w-full order-1">
                 <h2 className="text-3xl font-serif italic text-[#2D2A26] mb-4">
                   {business.name}
@@ -268,7 +280,6 @@ function LayoutInner({ business, services, palette }) {
                 </p>
               </AnimateOnScroll>
 
-              {/* UBICACIÓN */}
               <AnimateOnScroll delay={150} className="w-full order-2">
                 <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
                   Ubicación
@@ -281,7 +292,6 @@ function LayoutInner({ business, services, palette }) {
                 </div>
               </AnimateOnScroll>
 
-              {/* REDES SOCIALES */}
               <AnimateOnScroll delay={300} className="w-full order-3">
                 <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
                   Seguinos en redes
@@ -309,7 +319,6 @@ function LayoutInner({ business, services, palette }) {
               </AnimateOnScroll>
             </div>
 
-            {/* 👇 BOTÓN DE WHATSAPP AL FINAL DE TODO EL CONTENIDO 👇 */}
             <AnimateOnScroll delay={450} className="w-full">
               <a
                 href={business.visual?.whatsappUrl || "#"}

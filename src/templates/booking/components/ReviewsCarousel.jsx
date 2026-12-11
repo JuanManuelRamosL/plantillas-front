@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { useReviews } from "../context/ReviewsContext";
 
 export default function ReviewsCarousel() {
   const scrollRef = useRef(null);
@@ -7,51 +8,15 @@ export default function ReviewsCarousel() {
   const [showRightArrow, setShowRightArrow] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
 
-  const reviews = [
-    {
-      id: 1,
-      name: "Juan Pérez",
-      rating: 5,
-      text: "Excelente atención. El corte quedó perfecto y el lugar es muy cómodo. Súper recomendable.",
-      date: "Hace 2 días",
-    },
-    {
-      id: 2,
-      name: "María González",
-      rating: 5,
-      text: "Me encantó el detalle con el que trabajan. Fui por un cambio de look y superó mis expectativas.",
-      date: "Hace 1 semana",
-    },
-    {
-      id: 3,
-      name: "Lucas Rodríguez",
-      rating: 4,
-      text: "Muy buena onda y profesionalismo. El turno fue puntual y el lugar tiene una estética increíble.",
-      date: "Hace 2 semanas",
-    },
-    {
-      id: 4,
-      name: "Sofía Martínez",
-      rating: 5,
-      text: "El mejor lugar de la zona. Salí sintiéndome renovada. Ya agendé mi próximo turno.",
-      date: "Hace 3 semanas",
-    },
-    {
-      id: 5,
-      name: "Carlos Ruiz",
-      rating: 5,
-      text: "Atención de 10. El lugar es impecable y los precios son muy justos.",
-      date: "Hace 1 mes",
-    },
-  ];
+  const { reviews, loading } = useReviews();
 
+  // Auto-scroll
   useEffect(() => {
-    if (isHovered) return;
+    if (isHovered || reviews.length === 0) return;
 
     const interval = setInterval(() => {
       if (scrollRef.current) {
         const { current } = scrollRef;
-
         if (
           current.scrollLeft >=
           current.scrollWidth - current.clientWidth - 10
@@ -65,13 +30,12 @@ export default function ReviewsCarousel() {
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [isHovered]);
+  }, [isHovered, reviews.length]);
 
   const scroll = (direction) => {
     if (scrollRef.current) {
       const { current } = scrollRef;
       const scrollAmount = window.innerWidth > 768 ? 400 : 300;
-
       if (direction === "left") {
         current.scrollBy({ left: -scrollAmount, behavior: "smooth" });
       } else {
@@ -88,6 +52,10 @@ export default function ReviewsCarousel() {
     }
   };
 
+  if (loading || reviews.length === 0) {
+    return null;
+  }
+
   return (
     <div className="w-full bg-slate-50 py-20 border-t border-slate-200 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 mb-10 flex items-end justify-between">
@@ -100,11 +68,7 @@ export default function ReviewsCarousel() {
             onClick={() => scroll("left")}
             disabled={!showLeftArrow}
             className={`w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center transition
-              ${
-                showLeftArrow
-                  ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700"
-                  : "opacity-30 cursor-not-allowed text-slate-400"
-              }`}
+              ${showLeftArrow ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700" : "opacity-30 cursor-not-allowed text-slate-400"}`}
           >
             <ChevronLeft size={24} />
           </button>
@@ -112,11 +76,7 @@ export default function ReviewsCarousel() {
             onClick={() => scroll("right")}
             disabled={!showRightArrow}
             className={`w-12 h-12 rounded-full border border-slate-300 flex items-center justify-center transition
-              ${
-                showRightArrow
-                  ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700"
-                  : "opacity-30 cursor-not-allowed text-slate-400"
-              }`}
+              ${showRightArrow ? "hover:bg-brand hover:text-on-brand hover:border-brand text-slate-700" : "opacity-30 cursor-not-allowed text-slate-400"}`}
           >
             <ChevronRight size={24} />
           </button>
@@ -159,14 +119,20 @@ export default function ReviewsCarousel() {
               </div>
 
               <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100">
-                <div className="w-10 h-10 rounded-full bg-brand-light flex items-center justify-center font-bold text-brand">
-                  {review.name.charAt(0)}
+                <div className="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center font-bold text-brand">
+                  {review.customerName?.charAt(0).toUpperCase() || "?"}
                 </div>
                 <div>
                   <p className="font-bold text-slate-900 text-sm">
-                    {review.name}
+                    {review.customerName || "Anónimo"}
                   </p>
-                  <p className="text-xs text-slate-400">{review.date}</p>
+                  <p className="text-xs text-slate-400">
+                    {new Date(review.createdAt).toLocaleDateString("es-AR", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
                 </div>
               </div>
             </div>

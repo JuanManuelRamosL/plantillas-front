@@ -30,7 +30,6 @@ export default function ServicesPage() {
   if (!business) return null;
 
   const handleServicePick = (service) => {
-    // Guardamos el servicio y avanzamos directo, sin pedir login
     setService(service);
     navigate(`/${slug}/experto`);
   };
@@ -55,7 +54,6 @@ export default function ServicesPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* 2. INFO DEL LOCAL */}
         <div className="relative -mt-16 sm:-mt-20 md:-mt-20 lg:-mt-24 mb-6 flex flex-col items-start gap-4">
-          {/* Logo */}
           <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[var(--bg-main)] bg-white shadow-md flex items-center justify-center shrink-0 overflow-hidden relative z-10">
             {business.visual?.logoUrl ? (
               <img
@@ -70,14 +68,12 @@ export default function ServicesPage() {
             )}
           </div>
 
-          {/* Nombre y Dirección */}
           <div className="w-full animate-fade-in-up delay-200">
             <h1 className="text-2xl sm:text-5xl font-black text-slate-900 md:text-black tracking-tight mb-1">
               {business.name}
             </h1>
             <div className="flex items-center gap-2 text-sm sm:text-base font-medium text-slate-500">
               <MapPin size={16} className="text-black" />
-              {/* 👇 AQUÍ ESTABA EL ERROR: BUSCÁBAMOS EN business.location.address 👇 */}
               <span>{business.address || "Dirección no especificada"}</span>
             </div>
           </div>
@@ -90,9 +86,9 @@ export default function ServicesPage() {
         className="max-w-7xl mx-auto px-4 sm:px-6 pt-0 pb-10 mb-10 md:mt-12"
       >
         <AnimateOnScroll className="mb-8 text-left">
+          {/* 👇 ACÁ QUITAMOS "y precios" 👇 */}
           <h2 className="text-4xl sm:text-6xl md:text-5xl lg:text-6xl font-black tracking-tighter text-slate-900 leading-none">
             Servicios
-            <br />y precios
           </h2>
         </AnimateOnScroll>
 

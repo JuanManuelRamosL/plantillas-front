@@ -102,18 +102,25 @@ export default function ProfilePage() {
     console.log("[ProfilePage] QR recibido:", text);
   };
 
-  const handleSubmitReview = (e) => {
+  const handleSubmitReview = async (e) => {
     e.preventDefault();
     if (reviewRating === 0 || !reviewText.trim()) return;
-    addReview({
-      rating: reviewRating,
-      text: reviewText.trim(),
-      customerName: customer?.name ?? "Anónimo",
-    });
-    setReviewRating(0);
-    setReviewText("");
-    setReviewSubmitted(true);
-    setTimeout(() => setReviewSubmitted(false), 3000);
+
+    try {
+      await addReview({
+        rating: reviewRating,
+        text: reviewText.trim(),
+        customerName: customer?.name ?? "Anónimo",
+      });
+
+      setReviewRating(0);
+      setReviewText("");
+      setReviewSubmitted(true);
+      setTimeout(() => setReviewSubmitted(false), 3000);
+    } catch (err) {
+      console.error("Error al enviar el comentario:", err);
+      // Acá podrías mostrar un mensaje de error al usuario
+    }
   };
 
   return (
@@ -168,7 +175,6 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* 👇 SECCIÓN: TURNOS ACTIVOS 👇 */}
       <AnimateOnScroll delay={300}>
         <div className="mb-8">
           <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2">
@@ -177,7 +183,6 @@ export default function ProfilePage() {
 
           {nextBooking ? (
             <div className="space-y-3">
-              {/* Primer turno (Destacado) */}
               <Link
                 to={`/${slug}/detalle-turno/${nextBooking.id}`}
                 className="block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition group"
@@ -236,7 +241,6 @@ export default function ProfilePage() {
                 </div>
               </Link>
 
-              {/* Otros turnos activos (Si hay más de 1) */}
               {activeBookings.slice(1).map((b) => (
                 <Link
                   key={b.id}
@@ -284,7 +288,6 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* HISTORIAL */}
       <AnimateOnScroll delay={activeBookings.length > 1 ? 600 : 450}>
         <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 mt-8">
           Historial
@@ -324,7 +327,6 @@ export default function ProfilePage() {
         </div>
       </AnimateOnScroll>
 
-      {/* Comentarios */}
       <AnimateOnScroll delay={activeBookings.length > 1 ? 750 : 600}>
         <div className="border-t border-slate-100 pt-8">
           <h3 className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-1.5">
