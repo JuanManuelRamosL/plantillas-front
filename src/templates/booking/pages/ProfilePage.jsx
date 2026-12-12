@@ -404,6 +404,10 @@ function labelForStatus(status) {
       return "Confirmado";
     case "deposit-paid":
       return "Seña pagada";
+    case "pending":
+      return "Pago pendiente";
+    case "conflict":
+      return "Pagado - a reprogramar";
     case "completed":
       return "Completado";
     case "cancelled":

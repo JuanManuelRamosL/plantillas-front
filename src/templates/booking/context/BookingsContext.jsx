@@ -45,17 +45,21 @@ export function BookingsProvider({ children }) {
     () => ({
       bookings,
       addBooking: (booking) => {
-        setBookings((prev) => [booking, ...prev]);
+        // Se escribe ya en localStorage: si después redirigimos a MercadoPago,
+        // el efecto de abajo podría no llegar a correr antes de salir.
+        const next = [booking, ...readBookings(customerId)];
+        writeBookings(customerId, next);
+        setBookings(next);
         return booking;
       },
       updateBookingStatus: (id, status) =>
         setBookings((prev) =>
-          prev.map((b) => (b.id === id ? { ...b, status } : b)),
+          prev.map((b) => (String(b.id) === String(id) ? { ...b, status } : b)),
         ),
       getBooking: (id) => bookings.find((b) => b.id === id) ?? null,
       clearBookings: () => setBookings([]),
     }),
-    [bookings],
+    [bookings, customerId],
   );
 
   return (

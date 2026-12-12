@@ -104,14 +104,11 @@ export default function PaymentPage() {
         }),
       });
 
-      if (response.checkoutUrl) {
-        window.location.href = response.checkoutUrl;
-        return;
-      }
-
       // 👇 GUARDAMOS LAS FOTOS TAMBIÉN 👇
+      const appointmentId = response.appointment?.id ?? response.id;
       const newBooking = {
-        id: response.id || `apt-${Date.now()}`,
+        // Siempre string: se compara contra el :id de la URL
+        id: appointmentId != null ? String(appointmentId) : `apt-${Date.now()}`,
         businessSlug: business.slug,
         serviceName: service.name,
         expertName: expert.name,
@@ -119,7 +116,8 @@ export default function PaymentPage() {
         expertImage: expert.imageUrl || expert.avatarUrl || null, // Ajustá según tu backend
         dateTime: date,
         time: time,
-        status: "confirmed",
+        // Con seña queda pendiente hasta que MP confirme el pago (ver ReservaResultPage)
+        status: response.checkoutUrl ? "pending" : "confirmed",
         hasDeposit: business?.depositMode !== "none",
         depositAmount:
           business?.depositMode === "fixed"
@@ -128,6 +126,11 @@ export default function PaymentPage() {
       };
 
       addBooking(newBooking);
+
+      if (response.checkoutUrl) {
+        window.location.href = response.checkoutUrl;
+        return;
+      }
 
       navigate(`/${slug}/detalle-turno`);
     } catch (err) {

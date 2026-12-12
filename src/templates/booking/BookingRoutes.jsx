@@ -22,6 +22,7 @@ import ContactPage from "./pages/ContactPage";
 
 // 👇 Importamos la nueva página
 import TurnoDetailPage from "./pages/TurnoDetailPage";
+import ReservaResultPage from "./pages/ReservaResultPage";
 
 import EsteticaHomePage from "./pages/EsteticaHomePage";
 import EsteticaContactPage from "./pages/EsteticaContactPage";
@@ -83,6 +84,9 @@ export default function BookingRoutes() {
         {/* 👇 NUEVA RUTA CON Y SIN ID 👇 */}
         <Route path="detalle-turno" element={<TurnoDetailPage />} />
         <Route path="detalle-turno/:id" element={<TurnoDetailPage />} />
+
+        {/* Vuelta del checkout de MercadoPago: success | failure | pending */}
+        <Route path="reserva/:result" element={<ReservaResultPage />} />
 
         <Route path="perfil" element={<ProfilePage />} />
         <Route path="productos" element={<ProductsPage />} />
