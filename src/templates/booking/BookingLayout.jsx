@@ -16,6 +16,7 @@ import SkeletonLoader from "./components/SkeletonLoader";
 import EsteticaSkeletonLoader from "./components/EsteticaSkeletonLoader";
 import AnimateOnScroll from "./components/AnimateOnScroll";
 import SocialIcon from "./components/SocialIcon";
+import PendingPaymentBanner from "./components/PendingPaymentBanner";
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -253,6 +254,8 @@ function LayoutInner({ business, services, palette }) {
           </div>
         </div>
       )}
+
+      <PendingPaymentBanner />
 
       <main className="flex-1 w-full relative z-10">
         <Outlet />

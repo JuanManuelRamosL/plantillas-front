@@ -71,24 +71,25 @@ export default function ProfilePage() {
 
   const businessBookings = bookings
     .filter((b) => b.businessSlug === business.slug)
-    .map((b) => ({ ...b, dateTime: new Date(b.dateTime) }));
+    .map((b) => ({
+      ...b,
+      dateTime: new Date(b.dateTime),
+      // Pendiente de pago que no se pagó a tiempo: el horario ya se liberó.
+      status:
+        b.status === "pending" && b.expiresAt && new Date(b.expiresAt) <= now
+          ? "expired"
+          : b.status,
+    }));
+
+  const isClosed = (b) =>
+    b.status === "completed" || b.status === "cancelled" || b.status === "expired";
 
   const activeBookings = businessBookings
-    .filter(
-      (b) =>
-        b.dateTime >= now &&
-        b.status !== "cancelled" &&
-        b.status !== "completed",
-    )
+    .filter((b) => b.dateTime >= now && !isClosed(b))
     .sort((a, b) => a.dateTime - b.dateTime);
 
   const pastBookings = businessBookings
-    .filter(
-      (b) =>
-        b.dateTime < now ||
-        b.status === "completed" ||
-        b.status === "cancelled",
-    )
+    .filter((b) => b.dateTime < now || isClosed(b))
     .sort((a, b) => b.dateTime - a.dateTime);
 
   const nextBooking = activeBookings[0] ?? null;
@@ -406,6 +407,8 @@ function labelForStatus(status) {
       return "Seña pagada";
     case "pending":
       return "Pago pendiente";
+    case "expired":
+      return "Vencido (sin pago)";
     case "conflict":
       return "Pagado - a reprogramar";
     case "completed":

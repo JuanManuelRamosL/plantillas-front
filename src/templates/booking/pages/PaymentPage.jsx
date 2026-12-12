@@ -118,6 +118,10 @@ export default function PaymentPage() {
         time: time,
         // Con seña queda pendiente hasta que MP confirme el pago (ver ReservaResultPage)
         status: response.checkoutUrl ? "pending" : "confirmed",
+        // Para retomar el pago o liberar el horario si sale de MP sin pagar
+        checkoutUrl: response.checkoutUrl || null,
+        expiresAt: response.appointment?.expiresAt || null,
+        clientEmail: email || customer?.email,
         hasDeposit: business?.depositMode !== "none",
         depositAmount:
           business?.depositMode === "fixed"
