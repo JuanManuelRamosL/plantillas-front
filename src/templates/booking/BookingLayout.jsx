@@ -41,6 +41,7 @@ function LayoutInner({ business, services, palette }) {
   const { customer } = useCustomerAuth();
   const location = useLocation();
 
+  // 👇 ACÁ SE DEFINE SI ES ESTÉTICA O BARBERÍA 👇
   const categoryStr = (business?.category || "")
     .toLowerCase()
     .normalize("NFD")
@@ -56,7 +57,6 @@ function LayoutInner({ business, services, palette }) {
     location.pathname === `/${business.slug}` ||
     location.pathname === `/${business.slug}/`;
 
-  // 👇 EFECTO PARA EL FAVICON DINÁMICO 👇
   useEffect(() => {
     if (business?.visual?.logoUrl) {
       let link = document.querySelector("link[rel~='icon']");
@@ -68,7 +68,6 @@ function LayoutInner({ business, services, palette }) {
       link.href = business.visual.logoUrl;
     }
   }, [business?.visual?.logoUrl]);
-  // 👆 FIN DEL FAVICON 👆
 
   useEffect(() => {
     setIsOpen(false);
@@ -268,10 +267,11 @@ function LayoutInner({ business, services, palette }) {
       {/* FOOTER */}
       {isEstetica ? (
         <footer className="relative w-full bg-[#E5E9E5] border-t border-[#d1d6d1] mt-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-8">
-            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start mb-12">
+          {/* 👇 ACHICAMOS EL FOOTER: py-16 a py-10 👇 */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-8 lg:gap-8 items-start mb-8">
               <AnimateOnScroll delay={0} className="w-full order-1">
-                <h2 className="text-3xl font-serif italic text-[#2D2A26] mb-4">
+                <h2 className="text-2xl font-serif italic text-[#2D2A26] mb-2">
                   {business.name}
                 </h2>
                 <p className="text-sm font-sans text-slate-600 leading-relaxed max-w-xs">
@@ -281,11 +281,11 @@ function LayoutInner({ business, services, palette }) {
               </AnimateOnScroll>
 
               <AnimateOnScroll delay={150} className="w-full order-2">
-                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
+                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-3">
                   Ubicación
                 </h3>
                 <div className="flex flex-row items-start gap-3">
-                  <MapPin size={20} className="text-[#7A8A7A] shrink-0 mt-1" />
+                  <MapPin size={18} className="text-[#7A8A7A] shrink-0 mt-1" />
                   <p className="leading-relaxed text-sm font-sans text-slate-600">
                     {business.address || "Dirección no especificada"}
                   </p>
@@ -293,10 +293,10 @@ function LayoutInner({ business, services, palette }) {
               </AnimateOnScroll>
 
               <AnimateOnScroll delay={300} className="w-full order-3">
-                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-6">
+                <h3 className="text-[#2D2A26] font-sans font-bold uppercase tracking-widest text-xs mb-3">
                   Seguinos en redes
                 </h3>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   {socialNetworks.length > 0 ? (
                     socialNetworks.map((network) => (
                       <a
@@ -304,10 +304,10 @@ function LayoutInner({ business, services, palette }) {
                         href={network.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-brand hover:text-on-brand transition hover:-translate-y-1 text-[#7A8A7A] capitalize shadow-sm"
+                        className="w-9 h-9 rounded-full bg-white flex items-center justify-center hover:bg-brand hover:text-on-brand transition hover:-translate-y-1 text-[#7A8A7A] capitalize shadow-sm"
                         title={network.category}
                       >
-                        <SocialIcon category={network.category} size={18} />
+                        <SocialIcon category={network.category} size={16} />
                       </a>
                     ))
                   ) : (
@@ -324,17 +324,29 @@ function LayoutInner({ business, services, palette }) {
                 href={business.visual?.whatsappUrl || "#"}
                 target="_blank"
                 rel="noreferrer"
-                className="bg-brand text-on-brand px-6 py-4 rounded-2xl font-sans font-bold flex items-center justify-center gap-2 hover:opacity-90 transition shadow-lg w-full"
+                className="bg-brand text-on-brand px-6 py-3 rounded-xl font-sans font-bold flex items-center justify-center gap-2 hover:opacity-90 transition shadow-md w-full text-sm"
               >
-                <MessageCircle size={20} /> Contactar por WhatsApp
+                <MessageCircle size={18} /> Contactar por WhatsApp
               </a>
             </AnimateOnScroll>
           </div>
 
           <div className="border-t border-[#d1d6d1] w-full">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 font-sans gap-2">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 font-sans gap-2">
               <p className="font-bold text-[#2D2A26] uppercase">
                 {business.name}
+              </p>
+              {/* 👇 CRÉDITO DE D'ART 👇 */}
+              <p className="flex items-center gap-1">
+                Hecho con{" "}
+                <a
+                  href="https://darturn.netlify.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold text-brand hover:underline"
+                >
+                  D'Art
+                </a>
               </p>
               <p>
                 © {new Date().getFullYear()} {business.name}. Todos los derechos
@@ -354,18 +366,19 @@ function LayoutInner({ business, services, palette }) {
             <div className="absolute inset-0 bg-slate-900/95 backdrop-blur-sm"></div>
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-            <div className="flex flex-col md:grid md:grid-cols-3 gap-12 lg:gap-8 items-start">
+          {/* 👇 ACHICAMOS EL FOOTER: py-16 a py-10 👇 */}
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10">
+            <div className="flex flex-col md:grid md:grid-cols-3 gap-8 lg:gap-8 items-start">
               <AnimateOnScroll
                 delay={0}
                 className="order-1 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
               >
-                <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
+                <h3 className="text-white font-bold uppercase tracking-widest text-xs mb-3">
                   Ubicación
                 </h3>
                 <div className="flex flex-row items-center md:items-start gap-3">
-                  <MapPin size={24} className="text-white shrink-0" />
-                  <p className="leading-relaxed text-sm sm:text-lg text-slate-300">
+                  <MapPin size={20} className="text-white shrink-0" />
+                  <p className="leading-relaxed text-sm text-slate-300">
                     {business.address || "Dirección no especificada"}
                   </p>
                 </div>
@@ -375,10 +388,10 @@ function LayoutInner({ business, services, palette }) {
                 delay={150}
                 className="order-2 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full"
               >
-                <h3 className="text-white font-bold uppercase tracking-widest text-xs sm:text-sm mb-6">
+                <h3 className="text-white font-bold uppercase tracking-widest text-xs mb-3">
                   Seguinos en redes
                 </h3>
-                <div className="flex gap-4">
+                <div className="flex gap-3">
                   {socialNetworks.length > 0 ? (
                     socialNetworks.map((network) => (
                       <a
@@ -386,10 +399,10 @@ function LayoutInner({ business, services, palette }) {
                         href={network.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-on-brand hover:border-brand transition hover:-translate-y-1 text-white capitalize"
+                        className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-brand hover:text-on-brand hover:border-brand transition hover:-translate-y-1 text-white capitalize"
                         title={network.category}
                       >
-                        <SocialIcon category={network.category} size={20} />
+                        <SocialIcon category={network.category} size={18} />
                       </a>
                     ))
                   ) : (
@@ -402,31 +415,42 @@ function LayoutInner({ business, services, palette }) {
 
               <AnimateOnScroll
                 delay={300}
-                className="order-3 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full mt-4 md:mt-0 pt-8 md:pt-0 border-t border-white/10 md:border-0"
+                className="order-3 md:order-none flex flex-col items-center text-center md:items-start md:text-left w-full mt-4 md:mt-0 pt-6 md:pt-0 border-t border-white/10 md:border-0"
               >
-                <h2 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase text-white mb-4">
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tighter uppercase text-white mb-3">
                   {business.name}
                 </h2>
-                <p className="text-sm sm:text-base text-slate-400 mb-8 leading-relaxed max-w-xs mx-auto md:mx-0">
+                <p className="text-sm text-slate-400 mb-4 leading-relaxed max-w-xs mx-auto md:mx-0">
                   Tu próximo turno te está esperando. Escribinos y coordinamos.
                 </p>
                 <a
                   href={business.visual?.whatsappUrl || "#"}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-brand text-on-brand px-8 py-4 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm sm:text-base w-full sm:w-auto"
+                  className="bg-brand text-on-brand px-6 py-3 rounded-full font-bold flex items-center justify-center gap-2 hover:scale-105 transition-transform shadow-lg text-sm w-full sm:w-auto"
                 >
-                  <MessageCircle size={18} className="sm:w-5 sm:h-5" />{" "}
-                  Contactar por WhatsApp
+                  <MessageCircle size={16} /> Contactar por WhatsApp
                 </a>
               </AnimateOnScroll>
             </div>
           </div>
 
           <div className="relative z-10 border-t border-white/10 w-full bg-black/40">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs sm:text-sm text-slate-400 gap-2">
-              <p className="font-bold text-white text-sm sm:text-base uppercase">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-2">
+              <p className="font-bold text-white text-sm uppercase">
                 {business.name}
+              </p>
+              {/* 👇 CRÉDITO DE D'ART 👇 */}
+              <p className="flex items-center gap-1">
+                Hecho con{" "}
+                <a
+                  href="https://dart.com.ar"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold text-white hover:underline"
+                >
+                  D'Art
+                </a>
               </p>
               <p className="text-center sm:text-right">
                 © {new Date().getFullYear()} {business.name}. Todos los derechos
